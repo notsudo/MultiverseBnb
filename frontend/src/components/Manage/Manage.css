@@ -3,22 +3,28 @@
 }
 .manage > h1 {
   margin-bottom: 1.75rem;
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-size: clamp(1.8rem, 4.5vw, 3rem);
+}
+.row-list {
+  display: grid;
+  gap: 1rem;
 }
 .row-list li {
   display: grid;
   grid-template-columns: 9rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 1.5rem;
-  padding: 1.25rem 0;
-  border-bottom: 1px solid var(--line);
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
 }
 .row-list img {
   width: 9rem;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   background: var(--raised);
-  border-radius: 10px;
+  border-radius: 14px;
 }
 .row-list h2 {
   margin-bottom: 0.3rem;

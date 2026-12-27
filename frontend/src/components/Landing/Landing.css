@@ -1,3 +1,12 @@
+/* The page rises over the night like a planet's edge. */
+.hero-scene::after {
+  content: "";
+  position: absolute;
+  inset: auto -8% -1px;
+  height: 4.5rem;
+  background: var(--horizon);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -5,10 +14,10 @@
   gap: 3rem;
   width: var(--page);
   margin: 0 auto;
-  padding: 3.5rem 0 2.5rem;
+  padding: 4rem 0 8rem;
 }
 .hero h1 {
-  font-size: clamp(2.1rem, 5vw, 4.1rem);
+  font-size: clamp(2.1rem, 5.4vw, 4.75rem);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.04em;
@@ -26,15 +35,64 @@
 }
 
 .portal {
-  width: min(100%, 29rem);
+  width: min(100%, 36rem);
   justify-self: center;
 }
-.portal-window {
-  display: block;
+.portal-stage {
+  position: relative;
   aspect-ratio: 1;
+}
+.orbits {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--logo-orbit);
+  stroke-width: 0.45;
+  opacity: 0.7;
+}
+.planet {
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  padding: 0;
   overflow: hidden;
   background: var(--raised);
-  border: 10px solid var(--coral);
+  border: 3px solid var(--logo-orbit);
+  border-radius: 50%;
+  translate: -50% -50%;
+  cursor: pointer;
+  transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s;
+}
+.planet:hover {
+  border-color: var(--coral);
+  scale: 1.18;
+}
+.planet img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Ends of the two orbits, from the ellipse angles in the markup. */
+.planet:nth-of-type(1) {
+  top: 32%;
+  left: 90%;
+}
+.planet:nth-of-type(2) {
+  top: 68%;
+  left: 10%;
+}
+.planet:nth-of-type(3) {
+  top: 23%;
+  left: 15%;
+}
+.portal-window {
+  position: absolute;
+  inset: 13%;
+  display: block;
+  overflow: hidden;
+  background: var(--raised);
+  border: 9px solid var(--coral);
   border-radius: 50%;
 }
 .portal-window img {
@@ -54,11 +112,12 @@
   }
 }
 .portal-label {
+  width: min(100%, 25rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 1rem;
+  margin: -1.25rem auto 0;
   line-height: 1.35;
 }
 
@@ -113,10 +172,10 @@
 @media (max-width: 56rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    padding-top: 2rem;
+    padding: 2.5rem 0 6rem;
   }
   .portal {
-    width: min(100%, 24rem);
+    width: min(100%, 28rem);
   }
 }
 @media (max-width: 40rem) {

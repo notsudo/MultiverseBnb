@@ -12,20 +12,29 @@
   text-decoration: none;
   border-radius: var(--radius);
 }
-.spot-card img,
+.spot-frame,
 .card-skeleton {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  display: block;
+  aspect-ratio: 1 / 1.05;
+  overflow: hidden;
   background: var(--raised);
-  border-radius: var(--radius);
+  border-radius: 22px;
 }
-.spot-card img {
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s;
+.spot-frame {
+  transition: border-radius 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.spot-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The doorway from the logo: hovering turns the photo into one. */
+.spot-card > a:is(:hover, :focus-visible) .spot-frame {
+  border-radius: 50% 50% 22px 22px;
 }
 .spot-card > a:hover img {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow);
+  scale: 1.06;
 }
 .spot-card-head {
   display: flex;

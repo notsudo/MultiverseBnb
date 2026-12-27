@@ -2,6 +2,9 @@
 
 Newest first. Each entry: date, decision, why.
 
+## 2026-12-26: Pages take their light from the listing photo
+- `.scene` is always dark, and `Ambient.jsx` puts a tiny blurred copy of the photo behind it. It is dimmed so white text keeps 4.5:1 contrast over even a white photo. Keep that if you change the filter.
+
 ## 2026-12-26: Vite instead of Create React App
 - Why: Create React App is no longer maintained. Frontend packages went from 892 to 93. The build still goes to `frontend/build`, so Express serves it as before.
 

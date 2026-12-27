@@ -20,10 +20,12 @@
   --shadow: 0 10px 24px -12px rgb(11 42 48 / 0.35);
   --radius: 14px;
   --display: "Unbounded Variable", sans-serif;
+  --horizon: var(--bg);
   --page: min(80rem, 100vw - 2.5rem);
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.scene {
   color-scheme: dark;
   --bg: #071c21;
   --surface: #0d2a30;
@@ -105,6 +107,47 @@ select,
 textarea {
   color: inherit;
   font: inherit;
+}
+
+/* Always night: a dark stage lit by whatever photo is on it. */
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--bg);
+}
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(1.5px 1.5px at 40px 60px, #e9f4f4, transparent),
+    radial-gradient(1px 1px at 170px 210px, #a6f0e4, transparent),
+    radial-gradient(1px 1px at 250px 90px, #e9f4f4, transparent),
+    radial-gradient(1.5px 1.5px at 330px 290px, #ff8d7e, transparent),
+    radial-gradient(1px 1px at 90px 330px, #e9f4f4, transparent);
+  background-size: 390px 370px;
+  opacity: 0.6;
+}
+.ambient {
+  position: absolute;
+  inset: -12%;
+  z-index: -2;
+  width: 124%;
+  max-width: none;
+  height: 124%;
+  object-fit: cover;
+  /* Dimmed so text stays readable over even the brightest photo. */
+  opacity: 0.85;
+  filter: blur(48px) saturate(1.7) brightness(0.47);
+  animation: ambient-in 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes ambient-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .page {

@@ -1,5 +1,27 @@
-.spot-title {
-  font-size: clamp(1.6rem, 4vw, 2.6rem);
+.spot-scene {
+  padding: 3.5rem 0 11rem;
+}
+.spot-heading {
+  width: var(--page);
+  margin: 0 auto;
+}
+.spot-heading h1 {
+  font-size: clamp(2rem, 5.4vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.spot-heading p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 1.1rem;
+}
+/* The gallery sits across the edge of the night. */
+.spot-body {
+  position: relative;
+  margin-top: -9.5rem;
+  padding-top: 0;
 }
 .gallery {
   display: grid;
@@ -7,9 +29,9 @@
   grid-template-rows: repeat(2, 1fr);
   gap: 0.5rem;
   aspect-ratio: 2.1;
-  margin-top: 1.5rem;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
 }
 .gallery img {
   width: 100%;

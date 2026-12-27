@@ -5,8 +5,7 @@
   gap: 1.5rem 3rem;
   width: var(--page);
   margin: 0 auto;
-  padding: 2rem 0 3rem;
-  border-top: 1px solid var(--line);
+  padding: 3.5rem 0 4rem;
 }
 .site-footer p {
   max-width: 48ch;
@@ -15,4 +14,11 @@
 .site-footer ul {
   display: flex;
   gap: 1.5rem;
+}
+.site-footer .logo-mark {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.site-footer .logo-word {
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
 }
