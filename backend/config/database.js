@@ -9,6 +9,13 @@ module.exports = {
     logQueryParameters: true,
     typeValidation: true
   },
+  test: {
+    storage: config.dbFile,
+    dialect: "sqlite",
+    seederStorage: "sequelize",
+    logging: false,
+    typeValidation: true
+  },
   production: {
     use_env_variable: 'DATABASE_URL',
     dialect: 'postgres',

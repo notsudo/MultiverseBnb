@@ -7,18 +7,11 @@ const {
   Spot,
   ReviewImage,
 } = require("../../db/models");
-const { check } = require("express-validator");
-const { handleValidationErrors } = require("../../utils/validation");
-const { where } = require("sequelize");
+const {
+  validateReview,
+  validateImageUrl,
+} = require("../../utils/validation");
 const router = express.Router();
-
-const validateReviewEdit = [
-  check("review").exists({ checkFalsy: true }),
-  check("stars")
-    .isInt({ min: 1, max: 5 })
-    .withMessage("Stars must be an integer from 1 to 5"),
-  handleValidationErrors,
-];
 
 //Current User Reviews
 router.get("/current", requireAuth, async (req, res) => {
@@ -79,7 +72,7 @@ router.get("/current", requireAuth, async (req, res) => {
 });
 
 //Edit a review
-router.put("/:reviewId", requireAuth, validateReviewEdit, async (req, res) => {
+router.put("/:reviewId", requireAuth, validateReview, async (req, res) => {
   try {
     const userId = req.user.id;
     const { stars, review } = req.body;
@@ -100,14 +93,14 @@ router.put("/:reviewId", requireAuth, validateReviewEdit, async (req, res) => {
     reviewEdit.stars = stars;
 
     await reviewEdit.save();
-    return res.status(300).json(reviewEdit);
+    return res.status(200).json(reviewEdit);
   } catch (error) {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 });
 
 //Add an Image to a Review based on the Review's id
-router.post("/:reviewId/images", requireAuth, async (req, res) => {
+router.post("/:reviewId/images", requireAuth, validateImageUrl, async (req, res) => {
   try {
     const { url } = req.body;
     const  userId  = req.user.id;
@@ -163,7 +156,7 @@ router.delete("/:reviewId", requireAuth, async (req, res) => {
       return res.status(403).json({ message: "You don't own this review" });
     }
 
-    review.destroy();
+    await review.destroy();
     return res.status(200).json({ message: "Successfully Deleted" });
   } catch (error) {
     return res.status(500).json({ message: "Internal Server Error" });

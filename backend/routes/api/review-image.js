@@ -22,10 +22,10 @@ router.delete("/:imageId", requireAuth, async (req, res) => {
     if (reviewImage.Review.userId !== userId) {
         return res.status(403).json({message: "You do not own this image"})
     }
-    reviewImage.destroy()
+    await reviewImage.destroy()
     return res.status(200).json({ message: "Successfully deleted" });
   } catch (error) {
-    return res.status(505).json({ message: "InternalServerError" });
+    return res.status(500).json({ message: "InternalServerError" });
   }
 });
 

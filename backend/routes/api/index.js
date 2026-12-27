@@ -6,8 +6,9 @@ const spotImagesRouter = require("./spot-images.js");
 const reviewRouter = require("./reviews.js");
 const reviewImagesRouter = require("./review-image.js");
 const bookingRouter = require("./booking.js");
-const mapsRouter = require("./map.js");
 const { restoreUser } = require("../../utils/auth.js");
+
+router.get("/health", (_req, res) => res.json({ status: "ok" }));
 
 router.use(restoreUser);
 
@@ -18,9 +19,5 @@ router.use("/spot-images", spotImagesRouter);
 router.use("/reviews", reviewRouter);
 router.use("/review-images", reviewImagesRouter);
 router.use("/bookings", bookingRouter);
-router.use("/map", mapsRouter);
-router.post("/test", (req, res) => {
-  res.json({ requestBody: req.body });
-});
 
 module.exports = router;
