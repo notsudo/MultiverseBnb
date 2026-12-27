@@ -1,73 +1,30 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
+import Logo from "../Brand/Logo";
+import ThemeToggle from "../Brand/ThemeToggle";
+import GuestButton from "../Brand/GuestButton";
 import ProfileButton from "./ProfileButton";
 import "./Navigation.css";
 
-
 function Navigation({ isLoaded }) {
-  const sessionUser = useSelector((state) => state.session.user);
-  if (sessionUser) {
-    return (
-      <div className="nav-wrap">
-        <header>
-          <div className="nav">
-            <div className="air">
-                <div className="containerm">
-              <li className="left">
-                <NavLink exact to="/">
-                  <i
-                    className="fa-regular fa-bolt fa-beat-fade"
-                    style={{ color: "#2967d1" }}
-                  >
-                    MultiverseBnb
-                  </i>{" "}
-                </NavLink>
-              </li>
+  const user = useSelector((state) => state.session.user);
 
-
-              </div>
-            </div>
-            {isLoaded && (
-              <ul>
-                <div className="top">
-                  <div className="new">
-                    <NavLink className="Create" exact to="/spots/new">
-                      Airbnb your home
-                    </NavLink>
-                  </div>
-                  <div className="profile">
-                    <li>
-                      <ProfileButton user={sessionUser} />
-                    </li>
-                  </div>
-                </div>
-              </ul>
-            )}
-          </div>
-        </header>
-      </div>
-    );
-  } else {
-    return (
-      <div className="nav-wrap">
-        <ul className="nav">
-          <div className="air">
-            <li>
-              <NavLink exact to="/">
-                <i className="fa-solid fa-atom">MultiverseBnb</i>{" "}
-              </NavLink>
-            </li>
-          </div>
-          {isLoaded && (
-            <li>
-              <ProfileButton user={sessionUser} />
-            </li>
-          )}
-        </ul>
-      </div>
-    );
-  }
+  return (
+    <header className="site-header">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <nav className="site-nav" aria-label="Main">
+        <Link className="home-link" to="/" aria-label="MultiverseBnb home">
+          <Logo />
+        </Link>
+        <div className="nav-actions">
+          {user && <Link className="nav-host" to="/spots/new">List your home</Link>}
+          {isLoaded && !user && <GuestButton />}
+          <ThemeToggle />
+          {isLoaded && <ProfileButton user={user} />}
+        </div>
+      </nav>
+    </header>
+  );
 }
 
 export default Navigation;

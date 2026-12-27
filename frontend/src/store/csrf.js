@@ -34,3 +34,20 @@ export async function csrfFetch(url, options = {}) {
 export function restoreCSRF() {
   return csrfFetch("/api/csrf/restore");
 }
+
+// Turns whatever a thunk threw into { field: message }, always with a `message`.
+export async function errorsFrom(err) {
+  if (!(err instanceof Response)) {
+    return { message: "Couldn't reach the server. Check your connection and try again." };
+  }
+  const data = await err.json().catch(() => ({}));
+  const errors = data.errors || {};
+  return {
+    ...errors,
+    message:
+      errors.message ||
+      Object.values(errors)[0] ||
+      data.message ||
+      "Something went wrong. Please try again.",
+  };
+}

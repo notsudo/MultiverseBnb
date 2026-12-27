@@ -29,37 +29,18 @@ export const login = (user) => async (dispatch) => {
   dispatch(setUser(data.user));
   return response;
 };
+
+// The seeded demo account, shared by everyone who tries the app.
+export const GUEST_USERNAME = "demouser";
+export const guestLogin = () =>
+  login({ credential: GUEST_USERNAME, password: "password123" });
+
 export const restoreUser = () => async (dispatch) => {
   const response = await csrfFetch("/api/session");
   const data = await response.json();
   dispatch(setUser(data.user));
   return response;
 };
-
-// export const signup = (user) => async (dispatch) => {
-//     const { username, firstName, lastName, email, password, image } = user;
-//     const response = await csrfFetch("/api/users", {
-//         method: "POST",
-//         body: JSON.stringify({
-//             username,
-//             firstName,
-//             lastName,
-//             email,
-//             password,
-//         }),
-//     });
-//     const data = await response.json();
-//     dispatch(setUser(data.user));
-//     return response;
-// };
-
-// export const logout = () => async (dispatch) => {
-//     const response = await csrfFetch('/api/session', {
-//         method: 'DELETE',
-//     });
-//     dispatch(removeUser());
-//     return response;
-// };
 
 export const signup = (user) => async (dispatch) => {
   const { username, firstName, lastName, email, password } = user;

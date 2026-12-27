@@ -1,140 +1,91 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import * as sessionActions from "../../store/session";
-import OpenModalMenuItem from "./OpenModalMenuItem";
+import { Link, useHistory } from "react-router-dom";
+import { Menu, UserRound } from "lucide-react";
+import { GUEST_USERNAME, logout } from "../../store/session";
+import { useModal } from "../../context/Modal";
 import LoginFormModal from "../LoginFormModal";
 import SignupFormModal from "../SignupFormModal";
-import { NavLink } from "react-router-dom";
-import { useHistory } from "react-router-dom";
 
 function ProfileButton({ user }) {
   const dispatch = useDispatch();
-  const [showMenu, setShowMenu] = useState(false);
-  const ulRef = useRef();
   const history = useHistory();
-
-  const openMenu = () => {
-    if (showMenu) return;
-    setShowMenu(true);
-  };
+  const { setModalContent } = useModal();
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef();
+  const buttonRef = useRef();
+  const isGuest = user?.username === GUEST_USERNAME;
 
   useEffect(() => {
-    if (!showMenu) return;
-
-    const closeMenu = (e) => {
-      if (!ulRef.current.contains(e.target)) {
-        setShowMenu(false);
-      }
+    if (!open) return;
+    const onPointer = (e) => !wrapRef.current.contains(e.target) && setOpen(false);
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current.focus();
     };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
-    document.addEventListener("click", closeMenu);
+  const show = (content) => {
+    setOpen(false);
+    setModalContent(content);
+  };
 
-    return () => document.removeEventListener("click", closeMenu);
-  }, [showMenu]);
-
-  const closeMenu = () => setShowMenu(false);
-
-  const logout = (e) => {
-    e.preventDefault();
-    dispatch(sessionActions.logout());
-    closeMenu();
+  const onLogout = async () => {
+    setOpen(false);
+    await dispatch(logout());
     history.push("/");
   };
 
-  const ulClassName = "profile-dropdown" + (showMenu ? "" : " hidden");
-
   return (
-    <>
-      <div className="profiles-icon">
-        <button className="p-button" onClick={openMenu}>
-          <i className="fa-solid fa-bars" />
-          <i className="fas fa-user-circle" />
-        </button>
-      </div>
-
-      <ul className={ulClassName} ref={ulRef}>
+    <div className="account" ref={wrapRef}>
+      <button
+        type="button"
+        ref={buttonRef}
+        className={`account-button${user ? " signed-in" : ""}`}
+        aria-expanded={open}
+        aria-label={user ? `Account menu for ${isGuest ? "guest" : user.firstName}` : "Log in or sign up"}
+        onClick={() => setOpen(!open)}
+      >
         {user ? (
           <>
-            <li>Hello, {user.firstName}</li>
-            {/* <li>{user.username}</li> */}
-            <li>{user.email}</li>
-            <div
-              style={{
-                borderTop: "2px solid #000000",
-                marginTop: 10,
-                marginBottom: 3,
-                marginLeft: 6,
-                marginRight: 6,
-              }}
-            ></div>
-
-            <li>
-              <NavLink exact to="/spots/current">
-                Manage Spots
-              </NavLink>
-            </li>
-            <div
-              style={{
-                borderTop: "2px solid #000000",
-                marginTop: 10,
-                marginBottom: 3,
-                marginLeft: 6,
-                marginRight: 6,
-              }}
-            ></div>
-            <li>
-              <NavLink exact to="/reviews/current">
-                Manage Reviews
-              </NavLink>
-            </li>
-
-            <div
-              style={{
-                borderTop: "2px solid #000000",
-                marginTop: 10,
-                marginBottom: 3,
-                marginLeft: 6,
-                marginRight: 6,
-              }}
-            ></div>
-
-            <li>
-              <NavLink exact to="/bookings/current">
-                Manage Bookings
-              </NavLink>
-            </li>
-            <div
-              style={{
-                borderTop: "2px solid #000000",
-                marginTop: 10,
-                marginBottom: 3,
-                marginLeft: 6,
-                marginRight: 6,
-              }}
-            ></div>
-
-            <li>
-              <button className="Logout" onClick={logout}>
-                Log Out
-              </button>
-            </li>
+            <span className="account-avatar"><UserRound size={18} strokeWidth={2.5} /></span>
+            <span className="account-name">{isGuest ? "Guest" : user.firstName}</span>
           </>
         ) : (
-          <>
-            <OpenModalMenuItem
-              buttonText="Log In"
-              onItemClick={closeMenu}
-              modalComponent={<LoginFormModal />}
-            />
-            <OpenModalMenuItem
-              buttonText="Sign Up"
-              onItemClick={closeMenu}
-              modalComponent={<SignupFormModal />}
-            />
-          </>
+          <Menu size={20} />
         )}
-      </ul>
-    </>
+      </button>
+
+      {open && (
+        <ul className="account-menu">
+          {user ? (
+            <>
+              <li className="account-who">
+                <strong>{isGuest ? "You're browsing as a guest" : `${user.firstName} ${user.lastName}`}</strong>
+                <span className="muted">{isGuest ? "This demo account is shared" : user.email}</span>
+              </li>
+              <li><Link to="/bookings/current" onClick={() => setOpen(false)}>Your trips</Link></li>
+              <li><Link to="/reviews/current" onClick={() => setOpen(false)}>Your reviews</Link></li>
+              <li><Link to="/spots/current" onClick={() => setOpen(false)}>Your listings</Link></li>
+              <li><Link to="/spots/new" onClick={() => setOpen(false)}>List your home</Link></li>
+              <li><button type="button" onClick={onLogout}>Log out</button></li>
+            </>
+          ) : (
+            <>
+              <li><button type="button" onClick={() => show(<LoginFormModal />)}>Log in</button></li>
+              <li><button type="button" onClick={() => show(<SignupFormModal />)}>Sign up</button></li>
+            </>
+          )}
+        </ul>
+      )}
+    </div>
   );
 }
 

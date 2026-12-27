@@ -1,83 +1,46 @@
-import React, { useState } from "react";
-import * as sessionActions from "../../store/session";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
+import { login } from "../../store/session";
+import { errorsFrom } from "../../store/csrf";
 import { useModal } from "../../context/Modal";
-import "./LoginForm.css";
+import Field from "../Field";
+import GuestButton from "../Brand/GuestButton";
 
-function LoginFormModal() {
+function LoginFormModal({ message }) {
   const dispatch = useDispatch();
+  const { closeModal } = useModal();
   const [credential, setCredential] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState({});
-  const { closeModal } = useModal();
+  const [error, setError] = useState("");
 
-  const submitHandler = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setErrors({});
-    return dispatch(sessionActions.login({ credential, password }))
-      .then(closeModal)
-      .catch(async (res) => {
-        const data = await res.json();
-        if (data && data.errors) {
-          setErrors(data.errors);
-        }
-      });
-  };
-
-  let isDisabled = true;
-  if (credential.length >= 4 && password.length >= 6) {
-    isDisabled = false;
-  }
-
-  const demoUser = () => {
-    return dispatch(
-      sessionActions.login({
-        credential: "demouser",
-        password: "password123",
-      })
-    ).then(closeModal);
+    setError("");
+    try {
+      await dispatch(login({ credential, password }));
+      closeModal();
+    } catch (err) {
+      setError((await errorsFrom(err)).message);
+    }
   };
 
   return (
-    <div className="loging-wrapper">
-      <form onSubmit={submitHandler}>
-        <h1>Log In</h1>
-        <h2>Welcome to Airbnb</h2>
-        <label>
-          Username or email
-          <input
-            type="text"
-            value={credential}
-            onChange={(e) => setCredential(e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-        {errors.credential && <div className="errors">{errors.credential}</div>}
-        <div className="login">
-          <button type="submit" disabled={isDisabled}>
-            Log In
-          </button>
-        </div>
-      </form>
-      <div id="or">
-        <div className="dividers" />
-        <p>or</p>
-        <div className="dividers" />
-      </div>      <div className="demo-user">
-        <button type="submit" onClick={demoUser}>
-          Demo User
-        </button>
+    <>
+      <h1>Log in</h1>
+      <p className="muted">{message || "No account? The guest login has everything unlocked."}</p>
+      <div style={{ marginTop: "1.25rem" }}>
+        <GuestButton className="wide" onDone={closeModal}>
+          Continue as guest
+        </GuestButton>
       </div>
-    </div>
+      <div className="divider">or use your account</div>
+      <form className="form" onSubmit={submit}>
+        <Field label="Username or email" value={credential} onChange={setCredential} autoComplete="username" required />
+        <Field label="Password" type="password" value={password} onChange={setPassword} autoComplete="current-password" required />
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <button className="button wide">Log in</button>
+      </form>
+    </>
   );
 }
 

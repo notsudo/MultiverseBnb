@@ -1,6 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+// Tests run west of UTC, where booking dates used to slip a day.
+if (process.env.VITEST) process.env.TZ = "America/Chicago";
+
 export default defineConfig({
   plugins: [react()],
   // The Express server serves frontend/build in production.

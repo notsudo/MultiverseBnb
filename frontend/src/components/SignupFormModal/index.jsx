@@ -1,132 +1,55 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
+import { signup } from "../../store/session";
+import { errorsFrom } from "../../store/csrf";
 import { useModal } from "../../context/Modal";
-import * as sessionActions from "../../store/session";
+import Field from "../Field";
+
+const empty = { firstName: "", lastName: "", email: "", username: "", password: "", confirm: "" };
 
 function SignupFormModal() {
   const dispatch = useDispatch();
-  const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [errors, setErrors] = useState({});
   const { closeModal } = useModal();
+  const [values, setValues] = useState(empty);
+  const [errors, setErrors] = useState({});
 
-  const submitHandler = (e) => {
+  const bind = (name) => ({
+    value: values[name],
+    onChange: (value) => setValues((v) => ({ ...v, [name]: value })),
+    error: errors[name],
+    required: true,
+  });
+
+  const submit = async (e) => {
     e.preventDefault();
-    if (password === confirmPassword) {
-      setErrors({});
-      return dispatch(
-        sessionActions.signup({
-          email,
-          username,
-          firstName,
-          lastName,
-          password,
-        })
-      )
-        .then(closeModal)
-        .catch(async (res) => {
-          const data = await res.json();
-          if (data && data.errors) {
-            setErrors(data.errors);
-          }
-        });
+    if (values.password !== values.confirm) {
+      return setErrors({ confirm: "The passwords don't match." });
     }
-    return setErrors({
-      confirmPassword:
-        "Confirm Password field must be the same as the Password field",
-    });
+    setErrors({});
+    try {
+      await dispatch(signup(values));
+      closeModal();
+    } catch (err) {
+      setErrors(await errorsFrom(err));
+    }
   };
 
-  let isDisabled = true;
-  if (
-    username.length >= 4 &&
-    password.length >= 6 &&
-    email &&
-    firstName &&
-    lastName &&
-    confirmPassword
-  ) {
-    isDisabled = false;
-  }
+  const hasFieldError = Object.keys(empty).some((name) => errors[name]);
 
   return (
-    <div className="loging-wrapper">
-      <form onSubmit={submitHandler}>
-        <h1>Sign Up</h1>
-        <h2>Welcome to Airbnb</h2>
-        <label>
-          Email
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </label>
-        {errors.email && <div className="errors">{errors.email}</div>}
-        <label>
-          Username
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-        </label>
-        {errors.username && <div className="errors">{errors.username}</div>}
-        <label>
-          First Name
-          <input
-            type="text"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            required
-          />
-        </label>
-        {errors.firstName && <div className="errors">{errors.firstName}</div>}
-        <label>
-          Last Name
-          <input
-            type="text"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            required
-          />
-        </label>
-        {errors.lastName && <div className="errors">{errors.lastName}</div>}
-        <label>
-          Password
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
-        {errors.password && <div className="errors">{errors.password}</div>}
-        <label>
-          Confirm Password
-          <input
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-          />
-        </label>
-        {errors.confirmPassword && (
-          <div className="errors">{errors.confirmPassword}</div>
-        )}
-        <div className="login">
-          <button type="submit" disabled={isDisabled}>
-            Sign Up
-          </button>
-        </div>
+    <>
+      <h1>Create an account</h1>
+      <form className="form" onSubmit={submit} style={{ marginTop: "1.25rem" }}>
+        <Field label="First name" autoComplete="given-name" {...bind("firstName")} />
+        <Field label="Last name" autoComplete="family-name" {...bind("lastName")} />
+        <Field label="Email" type="email" autoComplete="email" {...bind("email")} />
+        <Field label="Username" hint="At least 4 characters" minLength={4} maxLength={30} autoComplete="username" {...bind("username")} />
+        <Field label="Password" hint="At least 6 characters" type="password" minLength={6} autoComplete="new-password" {...bind("password")} />
+        <Field label="Confirm password" type="password" autoComplete="new-password" {...bind("confirm")} />
+        {errors.message && !hasFieldError && <p className="field-error" role="alert">{errors.message}</p>}
+        <button className="button primary wide">Sign up</button>
       </form>
-    </div>
+    </>
   );
 }
 
