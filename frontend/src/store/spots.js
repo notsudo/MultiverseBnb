@@ -1,165 +1,56 @@
 import { csrfFetch } from "./csrf";
-/************************************************************************************ */
 
-export const GET_ALL_SPOTS = "spots/getAllSpots";
-export const GET_SPOT = "spots/getSpot";
-export const CREATE_SPOT = "spots/createSpot";
-export const UPDATE_SPOT = "spots/updateSpot";
-export const DELETE_SPOT = "spots/deleteSpot";
-/************************************************************************************ */
+const LOAD_ALL = "spots/loadAll";
+const LOAD_ONE = "spots/loadOne";
+const REMOVE = "spots/remove";
 
-//action creator
-export const getSpots = (spots) => ({
-  type: GET_ALL_SPOTS,
-  spots,
-});
+const send = (url, method, body) =>
+  csrfFetch(url, { method, body: body && JSON.stringify(body) }).then((r) => r.json());
 
-export const createSpot = (spot) => ({
-  type: CREATE_SPOT,
-  spot,
-});
-
-export const currentUserSpot = (spots) => ({
-  type: GET_SPOT,
-  spots,
-});
-
-export const updateSpot = (spot) => ({
-  type: UPDATE_SPOT,
-  spot,
-});
-
-export const removeSpot = (spot) => ({
-  type: DELETE_SPOT,
-  spot,
-});
-/************************************************************************************ */
-//Thunks
-export const thunkAllSpots = () => async (dispatch) => {
-  const response = await csrfFetch("/api/spots");
-
-  if (response.ok) {
-    const spots = await response.json();
-    dispatch(getSpots(spots));
-  }
+export const loadSpots = () => async (dispatch) => {
+  const { Spots } = await send("/api/spots", "GET");
+  dispatch({ type: LOAD_ALL, spots: Spots });
 };
 
-export const thunkOneSpot = (spotId) => async (dispatch) => {
-  const res = await fetch(`/api/spots/${spotId}`);
-  if (res.ok) {
-    const spotDetails = await res.json();
-    dispatch(createSpot(spotDetails));
-    return spotDetails;
-  } else {
-    const errors = await res.json();
-    return errors;
-  }
+export const loadUserSpots = () => async (dispatch) => {
+  const { Spots } = await send("/api/spots/current", "GET");
+  dispatch({ type: LOAD_ALL, spots: Spots });
 };
 
-export const thunkAllUserSpots = () => async (dispatch) => {
-  const res = await csrfFetch("/api/spots/current");
-
-  if (res.ok) {
-    const userSpots = await res.json();
-    dispatch(currentUserSpot(userSpots));
-  }
+export const loadSpot = (spotId) => async (dispatch) => {
+  dispatch({ type: LOAD_ONE, spot: await send(`/api/spots/${spotId}`, "GET") });
 };
 
-export const thunkCreateSpot = (spot, spotImages) => async (dispatch) => {
-  const res = await csrfFetch("/api/spots", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(spot),
-  });
-  const newSpot = await res.json();
-  if (res.ok) {
-    for (let img of spotImages) {
-      await csrfFetch(`/api/spots/${newSpot.id}/images`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(img),
-      });
-    }
-    dispatch(createSpot(newSpot));
-    return newSpot;
-  } else {
-    const errors = await res.json();
-    return errors;
+export const createSpot = (spot, imageUrls) => async () => {
+  const saved = await send("/api/spots", "POST", spot);
+  for (const [i, url] of imageUrls.entries()) {
+    await send(`/api/spots/${saved.id}/images`, "POST", { url, preview: i === 0 });
   }
+  return saved;
 };
 
-export const thunkUpdateSpot = (spot) => async (dispatch) => {
-  const res = await csrfFetch(`/api/spots/${spot.id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(spot),
-  });
-  if (res.ok) {
-    const updatedSpot = await res.json();
-    dispatch(updateSpot(updatedSpot));
-    return updatedSpot;
-  } else {
-    const errors = await res.json();
-    return errors;
-  }
+export const updateSpot = (spotId, spot) => () => send(`/api/spots/${spotId}`, "PUT", spot);
+
+export const deleteSpot = (spot) => async (dispatch) => {
+  await send(`/api/spots/${spot.id}`, "DELETE");
+  dispatch({ type: REMOVE, id: spot.id });
 };
 
-export const thunkDeleteSpot = (spot) => async (dispatch) => {
-  const res = await csrfFetch(`/api/spots/${spot.id}`, {
-    method: "DELETE",
-  });
-  if (res.ok) {
-    dispatch(removeSpot(spot));
-  } else {
-    const errors = await res.json();
-    return errors;
-  }
-};
-/************************************************************************************ */
-
-const initialState = { allSpots: {}, singleSpot: {} };
-
-/************************************************************************************ */
-//Reducer
-const spotReducer = (state = initialState, action) => {
-  let newState;
+const spotReducer = (state = { allSpots: {}, singleSpot: null }, action) => {
   switch (action.type) {
-    case GET_ALL_SPOTS:
-      newState = { ...state, allSpots: { ...state.allSpots } };
-      action.spots.Spots.forEach((spot) => {
-        newState.allSpots[spot.id] = spot;
-      });
-      return newState;
-    case CREATE_SPOT:
-      newState = {
-        ...state,
-        allSpots: { ...state.allSpots },
-        singleSpot: { ...state.singleSpot },
-      };
-      return { ...state, singleSpot: { ...action.spot } };
-    case GET_SPOT:
-      newState = {
-        ...state,
-        allSpots: { ...state.allSpots },
-        singleSpot: { ...state.singleSpot },
-      };
-      action.spots.Spots.forEach((spot) => {
-        newState.allSpots[spot.id] = spot;
-      });
-      return newState;
-    case UPDATE_SPOT:
-      newState = {
-        ...state,
-        allSpots: { ...state.allSpots },
-        singleSpot: { ...state.singleSpot },
-      };
-      return { ...state, singleSpot: { ...action.spot } };
-    case DELETE_SPOT:
-      newState = { ...state, allSpots: { ...state.allSpots }, singleSpot: {} };
-      delete newState.allSpots[action.spot.id];
-      return newState;
+    case LOAD_ALL: {
+      const loaded = Object.fromEntries(action.spots.map((s) => [s.id, s]));
+      return { ...state, allSpots: { ...state.allSpots, ...loaded } };
+    }
+    case LOAD_ONE:
+      return { ...state, singleSpot: action.spot };
+    case REMOVE: {
+      const { [action.id]: _removed, ...allSpots } = state.allSpots;
+      return { allSpots, singleSpot: null };
+    }
     default:
       return state;
   }
 };
+
 export default spotReducer;

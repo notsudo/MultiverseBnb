@@ -1,43 +1,68 @@
-// frontend/src/App.js
-import React, { useState, useEffect } from "react";
-import { useDispatch } from "react-redux";
-import { Route, Switch } from "react-router-dom";
-import * as sessionActions from "./store/session";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, Route, Switch } from "react-router-dom";
+import { restoreUser } from "./store/session";
+import GuestButton from "./components/Brand/GuestButton";
+import Footer from "./components/Footer/Footer";
+import Landing from "./components/Landing";
 import Navigation from "./components/Navigation";
-import LandingPage from "./components/LandingPage";
-import SpotPage from "./components/Spots/SpotsPage";
-import ManageSpots from "./components/Spots/ManageSpots/ManageSpots";
-import ManageReviews from "./components/Reviews/ManageReviews/EditReview";
-import CreateSpot from "./components/Spots/ManageSpots/CreateSpot/CreateSpot";
-import EditSpot from "./components/Spots/ManageSpots/EditSpot/EditSpot";
-import ManageBookings from "./components/Bookings/ManagerComponents/ManagerBooking";
-import CreateBooking from "./components/Bookings/ManagerComponents/Create/CreateBooking";
+import Notice from "./components/Notice";
+
+const SpotPage = lazy(() => import("./components/SpotPage"));
+const SpotForm = lazy(() => import("./components/SpotForm"));
+const EditSpot = lazy(() => import("./components/SpotForm").then((m) => ({ default: m.EditSpot })));
+const ManageSpots = lazy(() => import("./components/Manage/ManageSpots"));
+const ManageReviews = lazy(() => import("./components/Manage/ManageReviews"));
+const ManageBookings = lazy(() => import("./components/Manage/ManageBookings"));
+
+const Private = ({ isLoaded, children, ...route }) => {
+  const user = useSelector((state) => state.session.user);
+  return (
+    <Route {...route}>
+      {user
+        ? children
+        : isLoaded && (
+            <main id="main" className="page">
+              <Notice title="Log in to see this page" action={<GuestButton>Continue as guest</GuestButton>}>
+                Or use the menu at the top to log in to your account.
+              </Notice>
+            </main>
+          )}
+    </Route>
+  );
+};
+
 function App() {
   const dispatch = useDispatch();
   const [isLoaded, setIsLoaded] = useState(false);
+
   useEffect(() => {
-    dispatch(sessionActions.restoreUser()).then(() => setIsLoaded(true));
+    // If the session check fails, carry on signed out instead of a blank page.
+    dispatch(restoreUser())
+      .catch(() => {})
+      .finally(() => setIsLoaded(true));
   }, [dispatch]);
-  // Page switch implementation
+
   return (
     <>
       <Navigation isLoaded={isLoaded} />
-      {isLoaded && (
+      <Suspense fallback={<main id="main" className="page" aria-busy="true" />}>
         <Switch>
-          <Route exact path={"/"} component={LandingPage} />
-          <Route exact path={"/spots/new"} component={CreateSpot} />
-          <Route exact path={"/spots/current"} component={ManageSpots} />
-          <Route exact path={"/spots/:spotId"} component={SpotPage} />
-          <Route exact path={"/reviews/current"} component={ManageReviews} />
-          <Route exact path={"/spots/:spotId/edit"} component={EditSpot} />
-          <Route exact path={"/bookings/current"} component={ManageBookings} />
-          <Route
-            exact
-            path={"/spots/bookings/:spotId"}
-            component={CreateBooking}
-          />
+          <Route exact path="/"><Landing /></Route>
+          <Private exact path="/spots/new" isLoaded={isLoaded}><SpotForm /></Private>
+          <Private exact path="/spots/current" isLoaded={isLoaded}><ManageSpots /></Private>
+          <Private exact path="/spots/:spotId/edit" isLoaded={isLoaded}><EditSpot /></Private>
+          <Private exact path="/reviews/current" isLoaded={isLoaded}><ManageReviews /></Private>
+          <Private exact path="/bookings/current" isLoaded={isLoaded}><ManageBookings /></Private>
+          <Route exact path="/spots/:spotId"><SpotPage /></Route>
+          <Route>
+            <main id="main" className="page">
+              <Notice title="That page isn't in this universe" action={<Link className="button primary" to="/">See all stays</Link>} />
+            </main>
+          </Route>
         </Switch>
-      )}
+      </Suspense>
+      <Footer />
     </>
   );
 }

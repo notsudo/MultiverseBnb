@@ -1,0 +1,129 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 3.5rem 0 2.5rem;
+}
+.hero h1 {
+  font-size: clamp(2.1rem, 5vw, 4.1rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.hero-text p {
+  max-width: 46ch;
+  margin-top: 1.25rem;
+  font-size: 1.15rem;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.portal {
+  width: min(100%, 29rem);
+  justify-self: center;
+}
+.portal-window {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--raised);
+  border: 10px solid var(--coral);
+  border-radius: 50%;
+}
+.portal-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  animation: portal-open 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes portal-open {
+  from {
+    clip-path: circle(12%);
+    filter: blur(10px) saturate(1.8);
+  }
+  to {
+    clip-path: circle(72%);
+  }
+}
+.portal-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  line-height: 1.35;
+}
+
+.stays-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.75rem;
+}
+#stays {
+  scroll-margin-top: 4rem;
+}
+.stays-tools {
+  display: flex;
+  flex: 1 1 24rem;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.search {
+  position: relative;
+  flex: 1 1 auto;
+  max-width: 22rem;
+}
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+.search input,
+.sort select {
+  width: 100%;
+  height: 2.75rem;
+  background: var(--surface);
+  border: 1.5px solid var(--field-line);
+  border-radius: 999px;
+}
+.search input {
+  padding: 0 1rem 0 2.75rem;
+}
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.sort select {
+  padding: 0 0.9rem;
+}
+
+@media (max-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 2rem;
+  }
+  .portal {
+    width: min(100%, 24rem);
+  }
+}
+@media (max-width: 40rem) {
+  .stays-tools {
+    flex-direction: column;
+  }
+  .search {
+    max-width: none;
+  }
+}

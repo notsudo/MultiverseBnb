@@ -7,7 +7,8 @@ if (process.env.VITEST) process.env.TZ = "America/Chicago";
 export default defineConfig({
   plugins: [react()],
   // The Express server serves frontend/build in production.
-  build: { outDir: "build" },
+  // No inlined fonts: the Content Security Policy only allows font files from self.
+  build: { outDir: "build", assetsInlineLimit: 0 },
   server: { port: 3000, proxy: { "/api": "http://localhost:8000" } },
   test: { environment: "jsdom", globals: true },
 });
