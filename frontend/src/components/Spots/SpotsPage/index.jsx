@@ -13,7 +13,7 @@ import CreateBooking from "../../Bookings/ManagerComponents/Create/CreateBooking
 import ThingsToKnow from "./ThingsToKnow/ThingsToKnow";
 import HostedBy from "./HostedBy/HostedBy";
 import SpotInfoFooter from "./SpotFooter/SpotFooter";
-import MapContainer from "../../Maps";
+import Maps from "../../Maps/Maps";
 
 const SpotPage = () => {
   const dispatch = useDispatch();
@@ -94,18 +94,18 @@ const SpotPage = () => {
                     </h2>
 
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-door-open"></i> Self check-in
+                      <i className="fa-solid fa-door-open"></i> Self check-in
                     </h3>
                     <p>Check yourself in with the keypad.</p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-trophy"></i> Great Superhost
+                      <i className="fa-solid fa-trophy"></i> Great Superhost
                     </h3>
                     <p>
                       Superhosts are experienced, highly rated hosts who are
                       committed to providing great stays for guests.
                     </p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-calendar"></i> Free Cancellation
+                      <i className="fa-solid fa-calendar"></i> Free Cancellation
                     </h3>
 
                     <div className="description">
@@ -129,7 +129,7 @@ const SpotPage = () => {
             </div>
             <HostedBy spot={spot} userId={userId} />
             <h2 className="whtitle">Where you'll stay</h2>
-            <MapContainer lat={spot.lat} lng={spot.lng} />
+            <Maps lat={spot.lat} lng={spot.lng} name={spot.name} />
             <ThingsToKnow />
             <SpotInfoFooter />
           </div>
@@ -152,18 +152,18 @@ const SpotPage = () => {
                       Hosted by {spot.Owner.firstName} {spot.Owner.lastName}
                     </h2>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-door-open"></i> Self check-in
+                      <i className="fa-solid fa-door-open"></i> Self check-in
                     </h3>
                     <p>Check yourself in with the keypad.</p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-trophy"></i> Great Superhost
+                      <i className="fa-solid fa-trophy"></i> Great Superhost
                     </h3>
                     <p>
                       Superhosts are experienced, highly rated hosts who are
                       committed to providing great stays for guests.
                     </p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-calendar"></i> Free Cancellation
+                      <i className="fa-solid fa-calendar"></i> Free Cancellation
                     </h3>
 
                     <div className="description">
@@ -214,7 +214,7 @@ const SpotPage = () => {
             </div>
             <HostedBy spot={spot} userId={userId} />
             <h2 className="whtitle">Where you'll stay</h2>
-            <MapContainer lat={spot.lat} lng={spot.lng} />
+            <Maps lat={spot.lat} lng={spot.lng} name={spot.name} />
             <ThingsToKnow />
           </div>
           <SpotInfoFooter />
@@ -241,18 +241,18 @@ const SpotPage = () => {
                       Hosted by {spot.Owner.firstName} {spot.Owner.lastName}
                     </h2>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-door-open"></i> Self check-in
+                      <i className="fa-solid fa-door-open"></i> Self check-in
                     </h3>
                     <p>Check yourself in with the keypad.</p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-trophy"></i> Great Superhost
+                      <i className="fa-solid fa-trophy"></i> Great Superhost
                     </h3>
                     <p>
                       Superhosts are experienced, highly rated hosts who are
                       committed to providing great stays for guests.
                     </p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-calendar"></i> Free Cancellation
+                      <i className="fa-solid fa-calendar"></i> Free Cancellation
                     </h3>
 
                     <div className="description">
@@ -286,7 +286,7 @@ const SpotPage = () => {
             </div>
             <HostedBy spot={spot} userId={userId} />
             <h2 className="whtitle">Where you'll stay</h2>
-            <MapContainer lat={spot.lat} lng={spot.lng} />
+            <Maps lat={spot.lat} lng={spot.lng} name={spot.name} />
             <ThingsToKnow />
           </div>
           <SpotInfoFooter />
@@ -310,18 +310,18 @@ const SpotPage = () => {
                       Hosted by {spot.Owner.firstName} {spot.Owner.lastName}
                     </h2>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-door-open"></i> Self check-in
+                      <i className="fa-solid fa-door-open"></i> Self check-in
                     </h3>
                     <p>Check yourself in with the keypad.</p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-trophy"></i> Great Superhost
+                      <i className="fa-solid fa-trophy"></i> Great Superhost
                     </h3>
                     <p>
                       Superhosts are experienced, highly rated hosts who are
                       committed to providing great stays for guests.
                     </p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-calendar"></i> Free Cancellation
+                      <i className="fa-solid fa-calendar"></i> Free Cancellation
                     </h3>
 
                     <div className="description">
@@ -380,7 +380,7 @@ const SpotPage = () => {
             />
             <HostedBy spot={spot} userId={userId} />
             <h2 className="whtitle">Where you'll stay</h2>
-            <MapContainer lat={spot.lat} lng={spot.lng} />
+            <Maps lat={spot.lat} lng={spot.lng} name={spot.name} />
             <ThingsToKnow />
           </div>
           <SpotInfoFooter />
@@ -404,18 +404,18 @@ const SpotPage = () => {
                       Hosted by {spot.Owner.firstName} {spot.Owner.lastName}
                     </h2>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-door-open"></i> Self check-in
+                      <i className="fa-solid fa-door-open"></i> Self check-in
                     </h3>
                     <p>Check yourself in with the keypad.</p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-trophy"></i> Great Superhost
+                      <i className="fa-solid fa-trophy"></i> Great Superhost
                     </h3>
                     <p>
                       Superhosts are experienced, highly rated hosts who are
                       committed to providing great stays for guests.
                     </p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-calendar"></i> Free Cancellation
+                      <i className="fa-solid fa-calendar"></i> Free Cancellation
                     </h3>
 
                     <div className="description">
@@ -475,7 +475,7 @@ const SpotPage = () => {
             />
             <HostedBy spot={spot} userId={userId} />
             <h2 className="whtitle">Where you'll stay</h2>
-            <MapContainer lat={spot.lat} lng={spot.lng} />
+            <Maps lat={spot.lat} lng={spot.lng} name={spot.name} />
             <ThingsToKnow />
           </div>
           <SpotInfoFooter />
@@ -498,18 +498,18 @@ const SpotPage = () => {
                       Hosted by {spot.Owner.firstName} {spot.Owner.lastName}
                     </h2>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-door-open"></i> Self check-in
+                      <i className="fa-solid fa-door-open"></i> Self check-in
                     </h3>
                     <p>Check yourself in with the keypad.</p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-trophy"></i> Great Superhost
+                      <i className="fa-solid fa-trophy"></i> Great Superhost
                     </h3>
                     <p>
                       Superhosts are experienced, highly rated hosts who are
                       committed to providing great stays for guests.
                     </p>
                     <h3 style={{ fontWeight: "bold" }}>
-                      <i class="fa-solid fa-calendar"></i> Free Cancellation
+                      <i className="fa-solid fa-calendar"></i> Free Cancellation
                     </h3>
 
                     <div className="description">
@@ -562,7 +562,7 @@ const SpotPage = () => {
             </div>
             <HostedBy spot={spot} userId={userId} />
             <h2 className="whtitle">Where you'll stay</h2>
-            <MapContainer lat={spot.lat} lng={spot.lng} />
+            <Maps lat={spot.lat} lng={spot.lng} name={spot.name} />
             <ThingsToKnow />
           </div>
           <SpotInfoFooter />
@@ -588,7 +588,7 @@ const SpotPage = () => {
                   <h3 style={{ fontWeight: "bold" }}>Self check-in</h3>
                   <p>Check yourself in with the keypad.</p>
                   <h3 style={{ fontWeight: "bold" }}>
-                    <i class="fa-solid fa-trophy"></i> Great Superhost
+                    <i className="fa-solid fa-trophy"></i> Great Superhost
                   </h3>
                   <p>
                     Superhosts are experienced, highly rated hosts who are
@@ -648,7 +648,7 @@ const SpotPage = () => {
           </div>
           <HostedBy spot={spot} userId={userId} />
           <h2 className="whtitle">Where you'll stay</h2>
-          <MapContainer lat={spot.lat} lng={spot.lng} />
+          <Maps lat={spot.lat} lng={spot.lng} name={spot.name} />
           <ThingsToKnow />
         </div>
         <SpotInfoFooter />

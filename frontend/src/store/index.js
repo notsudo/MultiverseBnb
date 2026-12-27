@@ -4,28 +4,22 @@ import sessionReducer from "./session";
 import spotReducer from "./spots";
 import reviewReducer from "./review";
 import bookingReducer from "./booking";
-import mapsReducer from "./maps";
 const rootReducer = combineReducers({
   session: sessionReducer,
   spots: spotReducer,
   reviews: reviewReducer,
   bookings: bookingReducer,
-  maps: mapsReducer,
 });
 
-let enhancer;
+const composeEnhancers =
+  (import.meta.env.DEV && window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__) ||
+  compose;
 
-if (process.env.NODE_ENV === "production") {
-  enhancer = applyMiddleware(thunk);
-} else {
-  const logger = require("redux-logger").default;
-  const composeEnhancers =
-    window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
-  enhancer = composeEnhancers(applyMiddleware(thunk, logger));
-}
-
-const configureStore = (preloadedState) => {
-  return createStore(rootReducer, preloadedState, enhancer);
-};
+const configureStore = (preloadedState) =>
+  createStore(
+    rootReducer,
+    preloadedState,
+    composeEnhancers(applyMiddleware(thunk))
+  );
 
 export default configureStore;

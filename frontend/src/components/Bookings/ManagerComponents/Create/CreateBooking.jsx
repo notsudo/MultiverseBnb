@@ -6,7 +6,7 @@ import { createBookingThunk, getAllUsersBookingsThunk } from "../../../../store/
 import { useHistory } from "react-router-dom";
 import "./CreateBooking.css";
 
-import ReservationPopUP from "../ReservationPopUP.";
+import ReservationPopUP from "../ReservationPopUP";
 
 export default function CreateBooking() {
     const { spotId } = useParams();

@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { thunkAllSpots } from "../../store/spots";
-import SpotList from "./SpotLists/SpotLists.js";
+import SpotList from "./SpotLists/SpotLists";
 
 import "./LandingPage.css";
-import SearchBox from "../Navigation/SearchBox/SearchBox.js";
-import Footer from "./Footer/Footer.js";
+import SearchBox from "../Navigation/SearchBox/SearchBox";
+import Footer from "./Footer/Footer";
 
 const LandingPage = () => {
   const [searchField, setSearchField] = useState("");

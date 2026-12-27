@@ -17,7 +17,7 @@ function Navigation({ isLoaded }) {
               <li className="left">
                 <NavLink exact to="/">
                   <i
-                    class="fa-regular fa-bolt fa-beat-fade"
+                    className="fa-regular fa-bolt fa-beat-fade"
                     style={{ color: "#2967d1" }}
                   >
                     MultiverseBnb
@@ -55,7 +55,7 @@ function Navigation({ isLoaded }) {
           <div className="air">
             <li>
               <NavLink exact to="/">
-                <i class="fa-solid fa-atom">MultiverseBnb</i>{" "}
+                <i className="fa-solid fa-atom">MultiverseBnb</i>{" "}
               </NavLink>
             </li>
           </div>

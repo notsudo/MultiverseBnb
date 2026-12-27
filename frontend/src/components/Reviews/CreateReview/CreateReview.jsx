@@ -74,7 +74,7 @@ const CreateReview = ({ spot }) => {
           <div className="errors">{errors.stars}</div>
           <div className="rating-input">
             <i
-              class="fa-regular fa-star"
+              className="fa-regular fa-star"
               style={{ color: "black" }}
               onClick={() => setStars(1)}
               onMouseEnter={() => setStars(1)}
@@ -82,7 +82,7 @@ const CreateReview = ({ spot }) => {
               className={setStar(1)}
             ></i>
             <i
-              class="fa-regular fa-star"
+              className="fa-regular fa-star"
               style={{ color: "black" }}
               onClick={() => setStars(2)}
               onMouseEnter={() => setStars(2)}
@@ -90,7 +90,7 @@ const CreateReview = ({ spot }) => {
               className={setStar(2)}
             ></i>
             <i
-              class="fa-regular fa-star"
+              className="fa-regular fa-star"
               style={{ color: "black" }}
               onClick={() => setStars(3)}
               onMouseEnter={() => setStars(3)}
@@ -98,7 +98,7 @@ const CreateReview = ({ spot }) => {
               className={setStar(3)}
             ></i>
             <i
-              class="fa-regular fa-star"
+              className="fa-regular fa-star"
               style={{ color: "black" }}
               onClick={() => setStars(4)}
               onMouseEnter={() => setStars(4)}
@@ -106,7 +106,7 @@ const CreateReview = ({ spot }) => {
               className={setStar(4)}
             ></i>
             <i
-              class="fa-regular fa-star"
+              className="fa-regular fa-star"
               style={{ color: "black" }}
               onClick={() => setStars(5)}
               onMouseEnter={() => setStarRating(5)}
