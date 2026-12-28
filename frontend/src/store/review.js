@@ -1,136 +1,66 @@
 import { csrfFetch } from "./csrf";
-/************************************************************************************ */
 
-const GET_REVIEW = "reviews/getReview";
-const GET_USER_REVIEW = "reviews/userReview";
-const POST_REVIEW = "reviews/postReview";
-const UPDATE_REVIEW = "reviews/updateReview";
-const DELETE_REVIEW = "reviews/deleteReview";
-/************************************************************************************ */
+const LOAD_SPOT = "reviews/loadSpot";
+const LOAD_USER = "reviews/loadUser";
+const SAVE = "reviews/save";
+const REMOVE = "reviews/remove";
 
-export const getAllReviews = (reviews) => ({
-  type: GET_REVIEW,
-  reviews,
-});
+const byId = (reviews) => Object.fromEntries(reviews.map((r) => [r.id, r]));
+const send = (url, method, body) =>
+  csrfFetch(url, { method, body: body && JSON.stringify(body) }).then((r) => r.json());
 
-export const postReview = (review) => ({
-  type: POST_REVIEW,
-  review,
-});
-
-export const getUserReview = (reviews) => ({
-  type: GET_USER_REVIEW,
-  reviews,
-});
-
-export const updateReview = (review) => ({
-  type: UPDATE_REVIEW,
-  review,
-});
-
-export const deleteReview = (review) => ({
-  type: DELETE_REVIEW,
-  review,
-});
-/************************************************************************************ */
-
-export const thunkAllReviews = (spotId) => async (dispatch) => {
-  const res = await fetch(`/api/spots/${spotId}/reviews`);
-  if (res.ok) {
-    const spotReviews = await res.json();
-    dispatch(getAllReviews(spotReviews));
-    return spotReviews;
-  }
+export const loadSpotReviews = (spotId) => async (dispatch) => {
+  const { Reviews } = await send(`/api/spots/${spotId}/reviews`, "GET");
+  dispatch({ type: LOAD_SPOT, spotId: Number(spotId), reviews: Reviews });
 };
 
-export const thunkUserReviews = () => async (dispatch) => {
-  const res = await csrfFetch("/api/reviews/current");
-
-  if (res.ok) {
-    const userReviews = await res.json();
-    dispatch(getUserReview(userReviews));
-  }
+export const loadUserReviews = () => async (dispatch) => {
+  const { Reviews } = await send("/api/reviews/current", "GET");
+  dispatch({ type: LOAD_USER, reviews: Reviews });
 };
 
-export const thunkPostReview = (spot, review, user) => async (dispatch) => {
-  const res = await csrfFetch(`/api/spots/${spot.id}/reviews`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(review),
-  });
-  if (res.ok) {
-    const spotReview = await res.json();
-    spotReview.User = user;
-    dispatch(postReview(spotReview));
-    return spotReview;
-  } else {
-    const errors = await res.json();
-    return errors;
-  }
+export const createReview = (spotId, review, user) => async (dispatch) => {
+  const saved = await send(`/api/spots/${spotId}/reviews`, "POST", review);
+  dispatch({ type: SAVE, review: { ...saved, User: user } });
 };
 
-export const thunkUpdateReview = (review) => async (dispatch) => {
-  const res = await csrfFetch(`/api/reviews/${review.id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(review),
-  });
-  if (res.ok) {
-    const updatedReview = await res.json();
-    dispatch(updateReview(updatedReview));
-    return updatedReview;
-  } else {
-    const errors = await res.json();
-    return errors;
-  }
+export const updateReview = (existing, changes) => async (dispatch) => {
+  const saved = await send(`/api/reviews/${existing.id}`, "PUT", changes);
+  dispatch({ type: SAVE, review: { ...existing, ...saved } });
 };
 
-export const deleteReviewThunk = (review) => async (dispatch) => {
-  const res = await csrfFetch(`/api/reviews/${review.id}`, {
-    method: "DELETE",
-  });
-  if (res.ok) {
-    dispatch(deleteReview(review));
-    return review;
-  } else {
-    const errors = await res.json();
-    return errors;
-  }
+export const deleteReview = (review) => async (dispatch) => {
+  await send(`/api/reviews/${review.id}`, "DELETE");
+  dispatch({ type: REMOVE, id: review.id });
 };
-/************************************************************************************ */
-const initialState = { spot: {}, user: {} };
-/************************************************************************************ */
 
-const reviewReducer = (state = initialState, action) => {
-  let newState;
+const without = (reviews, id) => {
+  const { [id]: _removed, ...rest } = reviews;
+  return rest;
+};
+
+// `spot` holds reviews of every listing opened so far, `user` the signed-in person's.
+const reviewReducer = (state = { spot: {}, user: {} }, action) => {
   switch (action.type) {
-    case GET_REVIEW:
-      newState = { ...state, spot: { ...state.spot }, user: { ...state.user } };
-      action.reviews.Reviews.forEach((review) => {
-        newState.spot[review.id] = review;
-      });
-      return newState;
-    case GET_USER_REVIEW:
-      newState = { ...state, spot: { ...state.spot }, user: { ...state.user } };
-      action.reviews.Reviews.forEach((review) => {
-        newState.user[review.id] = review;
-      });
-      return newState;
-    case UPDATE_REVIEW:
-      newState = newState = {
+    case LOAD_SPOT:
+      return {
         ...state,
-        spot: { ...state.spot },
-        user: { ...state.user },
+        spot: {
+          ...byId(Object.values(state.spot).filter((r) => r.spotId !== action.spotId)),
+          ...byId(action.reviews),
+        },
       };
-      return { ...state, user: { ...action.review } };
-    case POST_REVIEW:
-      newState = { ...state, spot: { ...state.spot }, user: { ...state.user } };
-      newState.spot[action.review.id] = action.review;
-      return newState;
-    case DELETE_REVIEW:
-      newState = { ...state, spot: { ...state.spot }, user: {} };
-      delete newState.spot[action.review.id];
-      return newState;
+    case LOAD_USER:
+      return { ...state, user: byId(action.reviews) };
+    case SAVE: {
+      const { review } = action;
+      return {
+        spot: { ...state.spot, [review.id]: review },
+        user: { ...state.user, [review.id]: review },
+      };
+    }
+    case REMOVE:
+      return { spot: without(state.spot, action.id), user: without(state.user, action.id) };
     default:
       return state;
   }

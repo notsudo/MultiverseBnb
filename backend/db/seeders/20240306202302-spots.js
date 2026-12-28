@@ -8,15 +8,6 @@ if (process.env.NODE_ENV === "production") {
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    /**
-     * Add seed commands here.
-     *
-     * Example:
-     * await queryInterface.bulkInsert('People', [{
-     *   name: 'John Doe',
-     *   isBetaMember: false
-     * }], {});
-     */
     options.tableName = "Spots";
     await queryInterface.bulkInsert(
       options,
@@ -25,72 +16,72 @@ module.exports = {
           ownerId: 5,
           address: "123 Park Lane",
           city: "Elmore",
-          state: "CartoonNetwork",
+          state: "Cartoon Network",
           country: "United States",
-          lat: 37.7749,
-          lng: -118.2437,
+          lat: 37.7694,
+          lng: -122.4862,
           name: "Regular Show House",
-          description: "The Regular Show",
+          description: "The groundskeepers' house at the edge of the park. Your hosts are meant to be raking leaves, so expect arcade games, loud music and at least one cosmic emergency before breakfast.",
           price: 300.0,
         },
         {
           ownerId: 1,
           address: "9809 Margo Street SW",
-          city: " Albuquerque",
+          city: "Albuquerque",
           state: "New Mexico",
           country: "United States",
-          lat: 48.7989,
-          lng: -169.2697,
+          lat: 35.1261,
+          lng: -106.5365,
           name: "Breaking Bad House",
-          description: "i am the danger",
+          description: "A quiet ranch house with a pool and a two-car garage. Great desert sunsets. Please don't throw pizza on the roof, and don't ask what's in the crawl space.",
           price: 120.0,
         },
         {
           ownerId: 2,
           address: "555 Avengers Avenue",
           city: "New York City",
-          state: "NewYork",
+          state: "New York",
           country: "United States",
-          lat: 34.0522,
-          lng: -118.2437,
+          lat: 40.7536,
+          lng: -73.9787,
           name: "Stark Tower",
-          description: "Stark Tower is a famous bu .",
+          description: "Penthouse stay above Midtown with a landing pad, a very talkative smart-home system and skyline views from every floor. Repairs are ongoing.",
           price: 590.0,
         },
         {
           ownerId: 6,
           address: "12 Cartoon Lane",
           city: "Elmore",
-          state: "CartoonNetwork",
+          state: "Cartoon Network",
           country: "United States",
-          lat: 35.679,
-          lng: 70.3459,
+          lat: 38.1041,
+          lng: -122.2566,
           name: "Amazing World of Gumball House",
-          description: "The Amazing World of Gumball house is a .",
+          description: "A cosy family home on a street where the neighbours include a T. rex and a slice of toast. Three kids, one goldfish, endless noise.",
           price: 599.99,
         },
         {
           ownerId: 3,
           address: "124 Island Dr",
-          city: "Dragonball",
+          city: "Tiny Island",
           state: "Hawaii",
           country: "United States",
-          lat: 88.9832,
-          lng: 46.3455,
+          lat: 20.7967,
+          lng: -156.3319,
           name: "Kame House",
-          description: "Warriors are made here!",
+          description: "A little pink house alone on its own island. Morning swims, turtle-shell workouts and no neighbours for a hundred miles. Warriors are made here.",
           price: 189.99,
         },
         {
           ownerId: 3,
-          address: "112 Unknown st",
+          address: "112 Unknown St",
           city: "Gotham",
           state: "New Jersey",
           country: "United States",
-          lat: 30.13545,
-          lng: 45.78989,
+          lat: 39.4572,
+          lng: -74.7229,
           name: "Bat Cave",
-          description: "The Bat Cave is Batmans.",
+          description: "Sleep underneath the manor. Waterfall entrance, a supercomputer, a turntable for the car and plenty of bats. Best for night owls. The butler does breakfast.",
           price: 20.99,
         },
         {
@@ -99,23 +90,23 @@ module.exports = {
           city: "Bikini Bottom",
           state: "Pacific Ocean",
           country: "United States",
-          lat: 39.13545,
-          lng: 48.78989,
+          lat: 11.6065,
+          lng: 165.3768,
           name: "The Pineapple",
-          description: "The Pineapple is Spongebobs.",
+          description: "A two-storey pineapple under the sea with a porthole in every room. Self check-in, a snail in residence, and bubbles on tap.",
           price: 1.99,
         },
         {
           ownerId: 11,
           address: "742 Evergreen Terrace",
           city: "Springfield",
-          state: "Oregonia",
+          state: "Oregon",
           country: "United States",
-          lat: 22.13545,
-          lng: 16.78989,
+          lat: 44.0462,
+          lng: -123.022,
           name: "The Simpson Family Home",
           description:
-            "I wanna rent out my family home I need a new Skateboard.",
+            "I wanna rent out my family home, I need a new skateboard. Comes with a famous couch, a treehouse and a neighbour who will say hi a lot.",
           price: 999.99,
         },
         {
@@ -124,22 +115,21 @@ module.exports = {
           city: "Gravity Falls",
           state: "Oregon",
           country: "United States",
-          lat: 78.13545,
-          lng: 16.78989,
+          lat: 44.8429,
+          lng: -121.2325,
           name: "The Mystery Shack",
           description:
 "Quirky and eccentric, the Mystery Shack is a supernatural emporium located in Gravity Falls, where the weird and mysterious come alive.",
           price: 200.99,
         },
-        //10
         {
           ownerId: 8,
           address: "120 Conch Street",
           city: "Bikini Bottom",
           state: "Pacific Ocean",
           country: "United States",
-          lat: 56.13545,
-          lng: 19.78989,
+          lat: 11.6098,
+          lng: 165.3811,
           name: "Rock",
           description:
           "Patrick's rock-shaped home, a simple abode under a large boulder, exudes carefree charm in Bikini Bottom's aquatic neighborhood.",
@@ -151,8 +141,8 @@ module.exports = {
           city: "Devastis",
           state: "Unknown Planet",
           country: "United States",
-          lat: 23.13545,
-          lng: 81.78989,
+          lat: 41.5894,
+          lng: -88.0578,
           name: "Zim's Base",
           description:
           "Invader Zim's home is a spooky, dark, and mysterious place, filled with a variety of gadgets and devices.",
@@ -164,8 +154,8 @@ module.exports = {
           city: "Delmarva",
           state: "Unknown",
           country: "United States",
-          lat: 43.13545,
-          lng: 22.78989,
+          lat: 38.4496,
+          lng: -75.0535,
           name: "The Crystal Temple",
           description:
           "A magical haven for Steven and his friends its vibrant design reflects the gem-based characters who reside there.",
@@ -177,9 +167,9 @@ module.exports = {
           city: "Winnetka",
           state: "Illinois",
           country: "United States",
-          lat: 92.13545,
-          lng: 72.78989,
-          name: "Home alone House",
+          lat: 42.1097,
+          lng: -87.7337,
+          name: "Home Alone House",
           description:
           "The Home Alone house is a charming two-story red-brick residence known for its iconic appearance in the holiday film.",
           price: 100.0,
@@ -188,10 +178,10 @@ module.exports = {
           ownerId: 22,
           address: "123 Titan Way",
           city: "Jump City",
-          state: "Illinois",
+          state: "California",
           country: "United States",
-          lat: 45.13545,
-          lng: 72.78989,
+          lat: 37.8199,
+          lng: -122.4186,
           name: "Teen Titans Tower",
           description:
           "A futuristic skyscraper which is the central hub for the superhero team the teen titans.",
@@ -199,12 +189,12 @@ module.exports = {
         },
         {
           ownerId: 16,
-          address: "133 Packer st",
+          address: "133 Packer St",
           city: "South Park",
           state: "Colorado",
           country: "United States",
-          lat: 36.13545,
-          lng: 43.78989,
+          lat: 39.2247,
+          lng: -106.0021,
           name: "South Park Homes",
           description:
           "Home to the south park crew known for its green exterior and distinct appearance.",
@@ -213,28 +203,21 @@ module.exports = {
         {
           ownerId: 20,
           address: "133 Enchanted Grove",
-          city: "Land of ooo",
-          state: "Tree",
-          country: "Earth AdventureTime",
-          lat: 36.13545,
-          lng: 43.78989,
-          name: " Fin and Jack's Treehouse",
+          city: "Land of Ooo",
+          state: "Grasslands",
+          country: "Ooo",
+          lat: 36.2704,
+          lng: -95.8547,
+          name: "Finn and Jake's Treehouse",
           description:
-          "A whimsical haven perched in a tree the land of Ooo is filled with charm and wonde.",
+          "A whimsical treehouse high above the grasslands of Ooo, packed with treasure, secret ladders and leftover bacon pancakes.",
           price: 28.0,
         },
       ],
       {}
     );
   },
-  //j
   async down(queryInterface, Sequelize) {
-    /**
-     * Add commands to revert seed here.
-     *
-     * Example:
-     * await queryInterface.bulkDelete('People', null, {});
-     */
     options.tableName = "Spots";
     const Op = Sequelize.Op;
     await queryInterface.bulkDelete(

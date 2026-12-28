@@ -1,0 +1,188 @@
+/* The page rises over the night like a planet's edge. */
+.hero-scene::after {
+  content: "";
+  position: absolute;
+  inset: auto -8% -1px;
+  height: 4.5rem;
+  background: var(--horizon);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  width: var(--page);
+  margin: 0 auto;
+  padding: 4rem 0 8rem;
+}
+.hero h1 {
+  font-size: clamp(2.1rem, 5.4vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.hero-text p {
+  max-width: 46ch;
+  margin-top: 1.25rem;
+  font-size: 1.15rem;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.portal {
+  width: min(100%, 36rem);
+  justify-self: center;
+}
+.portal-stage {
+  position: relative;
+  aspect-ratio: 1;
+}
+.orbits {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--logo-orbit);
+  stroke-width: 0.45;
+  opacity: 0.7;
+}
+.planet {
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  background: var(--raised);
+  border: 3px solid var(--logo-orbit);
+  border-radius: 50%;
+  translate: -50% -50%;
+  cursor: pointer;
+  transition: scale 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s;
+}
+.planet:hover {
+  border-color: var(--coral);
+  scale: 1.18;
+}
+.planet img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Ends of the two orbits, from the ellipse angles in the markup. */
+.planet:nth-of-type(1) {
+  top: 32%;
+  left: 90%;
+}
+.planet:nth-of-type(2) {
+  top: 68%;
+  left: 10%;
+}
+.planet:nth-of-type(3) {
+  top: 23%;
+  left: 15%;
+}
+.portal-window {
+  position: absolute;
+  inset: 13%;
+  display: block;
+  overflow: hidden;
+  background: var(--raised);
+  border: 9px solid var(--coral);
+  border-radius: 50%;
+}
+.portal-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  animation: portal-open 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes portal-open {
+  from {
+    clip-path: circle(12%);
+    filter: blur(10px) saturate(1.8);
+  }
+  to {
+    clip-path: circle(72%);
+  }
+}
+.portal-label {
+  width: min(100%, 25rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: -1.25rem auto 0;
+  line-height: 1.35;
+}
+
+.stays-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.75rem;
+}
+#stays {
+  scroll-margin-top: 4rem;
+}
+.stays-tools {
+  display: flex;
+  flex: 1 1 24rem;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+.search {
+  position: relative;
+  flex: 1 1 auto;
+  max-width: 22rem;
+}
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 1rem;
+  color: var(--muted);
+  transform: translateY(-50%);
+}
+.search input,
+.sort select {
+  width: 100%;
+  height: 2.75rem;
+  background: var(--surface);
+  border: 1.5px solid var(--field-line);
+  border-radius: 999px;
+}
+.search input {
+  padding: 0 1rem 0 2.75rem;
+}
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.sort select {
+  padding: 0 0.9rem;
+}
+
+@media (max-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2.5rem 0 6rem;
+  }
+  .portal {
+    width: min(100%, 28rem);
+  }
+}
+@media (max-width: 40rem) {
+  .stays-tools {
+    flex-direction: column;
+  }
+  .search {
+    max-width: none;
+  }
+}

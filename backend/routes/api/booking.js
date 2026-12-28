@@ -1,8 +1,12 @@
 const express = require("express");
 const { requireAuth } = require("../../utils/auth");
 const router = express.Router();
-const { Op } = require("sequelize");
-const { Spot, SpotImage, User, Booking } = require("../../db/models");
+const { Spot, SpotImage, Booking } = require("../../db/models");
+const {
+  CONFLICT,
+  parseBookingDates,
+  writeIfFree,
+} = require("../../utils/booking");
 
 //Delete a Booking
 router.delete("/:bookingId", requireAuth, async (req, res) => {
@@ -96,9 +100,6 @@ router.get("/current", requireAuth, async (req, res) => {
         updatedAt: booking.updatedAt,
       });
     });
-    if (formatBookings.length === 0) {
-      return res.status(404).json({ message: "No Bookings" });
-    }
     return res.status(200).json({ Bookings: formatBookings });
   } catch (error) {
     return res.status(500).json({ message: "Internal Server error" });
@@ -111,8 +112,6 @@ router.put('/:bookingId', requireAuth, async(req,res) => {
   try {
     const userId = req.user.id;
     const bookingId = req.params.bookingId;
-    const startDate = req.body.startDate
-    const endDate = req.body.endDate
 
     const booking = await Booking.findByPk(bookingId);
 
@@ -132,35 +131,24 @@ router.put('/:bookingId', requireAuth, async(req,res) => {
         .json({ message: "Past bookings can't be modified" });
     }
 
-    //Removes the Time Portion
-    const formattedStartDate = new Date(startDate).toISOString().split("T")[0];
-    const formattedEndDate = new Date(endDate).toISOString().split("T")[0];
-
-    //Conflicts
-    const conflictingBooking = await Booking.findOne({
-      where: {
-        spotId: booking.spotId,
-        startDate:{[Op.lte]: formattedEndDate },
-        endDate: {[Op.gte]: formattedStartDate },
-        id: { [Op.not]: booking.id },
-      },
-    });
-
-    if (conflictingBooking) {
-      return res.status(403).json({
-        message: "Sorry, this spot is already booked for the specified dates",
-        errors: {
-          startDate: "Start date conflicts with an existing booking",
-          endDate: "End date conflicts with an existing booking",
-        },
-      });
+    const { start, end, errors } = parseBookingDates(req.body);
+    if (errors) {
+      return res.status(400).json({ message: "Bad Request", errors });
     }
 
-    booking.startDate = formattedStartDate;
-    booking.endDate = formattedEndDate;
+    const saved = await writeIfFree(
+      { spotId: booking.spotId, start, end, bookingId: booking.id },
+      (transaction) =>
+        booking.update({ startDate: start, endDate: end }, { transaction })
+    );
+    if (!saved) return res.status(403).json(CONFLICT);
 
-    await booking.save()
-    return res.status(200).json(booking)
+    // The client expects date-only strings here
+    return res.status(200).json({
+      ...saved.toJSON(),
+      startDate: start.toISOString().slice(0, 10),
+      endDate: end.toISOString().slice(0, 10),
+    })
   } catch (error) {
     console.log(error)
     return res.status(500).json({message: "Internal Server Error"})

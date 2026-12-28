@@ -5,7 +5,7 @@ const { User } = require("../../db/models");
 const router = express.Router();
 const { check } = require("express-validator");
 const { handleValidationErrors } = require("../../utils/validation");
-const { singlePublicFileUpload, singleMulterUpload } = require("../../awsS3");
+const { rateLimit } = require("../../utils/rate-limit");
 const validateSignup = [
   check("firstName")
     .exists({ checkFalsy: true })
@@ -24,39 +24,15 @@ const validateSignup = [
   check("username").not().isEmail().withMessage("Username cannot be an email."),
   check("password")
     .exists({ checkFalsy: true })
+    .isString()
     .isLength({ min: 6 })
     .withMessage("Password must be 6 characters or more."),
   handleValidationErrors,
 ];
 // Sign up
-// router.post(
-//   '',
-//   singleMulterUpload("profilePic"),
-//   validateSignup,
-//   async (req, res) => {
-//     const { email, password, username, firstName, lastName } = req.body;
-//     const profilePic = await singlePublicFileUpload(req.file);
-//     const hashedPassword = bcrypt.hashSync(password);
-
-//     const user = await User.create({ email, username, hashedPassword, firstName, lastName, profilePic });
-//     const safeUser = {
-//       id: user.id,
-//       email: user.email,
-//       username: user.username,
-//       firstName: user.firstName,
-//       lastName: user.lastName,
-//       profilePic: user.profilePic
-//     };
-//     await setTokenCookie(res, safeUser);
-//     return res.json({
-//       user: safeUser
-//     });
-//   }
-// );
-
-router.post("", validateSignup, async (req, res) => {
+router.post("", rateLimit("email"), validateSignup, async (req, res) => {
   const { email, password, username, firstName, lastName } = req.body;
-  const hashedPassword = bcrypt.hashSync(password);
+  const hashedPassword = await bcrypt.hash(password, 10);
   const user = await User.create({
     email,
     username,

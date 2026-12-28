@@ -16,6 +16,9 @@ app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
+// Render terminates TLS in front of the app; needed for the real client IP
+if (isProduction) app.set("trust proxy", 1);
+
 // Security Middleware
 if (!isProduction) {
   // enable cors only in development
@@ -24,8 +27,19 @@ if (!isProduction) {
 
 // helmet helps set a variety of headers to better secure your app
 app.use(
-  helmet.crossOriginResourcePolicy({
-    policy: "cross-origin",
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    // embeds (OpenStreetMap) may refuse requests that send no referrer at all
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    contentSecurityPolicy: {
+      directives: {
+        "script-src": ["'self'"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "font-src": ["'self'"],
+        "img-src": ["'self'", "https:", "data:", "blob:"],
+        "frame-src": ["https://www.openstreetmap.org"],
+      },
+    },
   })
 );
 
@@ -58,6 +72,7 @@ app.use((err, _req, _res, next) => {
     for (let error of err.errors) {
       errors[error.path] = error.message;
     }
+    err.status = 400;
     err.title = "Validation error";
     err.errors = errors;
   }

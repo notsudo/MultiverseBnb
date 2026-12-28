@@ -1,0 +1,210 @@
+.spot-scene {
+  padding: 3.5rem 0 11rem;
+}
+.spot-heading {
+  width: var(--page);
+  margin: 0 auto;
+}
+.spot-heading h1 {
+  font-size: clamp(2rem, 5.4vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.spot-heading p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 1.1rem;
+}
+/* The gallery sits across the edge of the night. */
+.spot-body {
+  position: relative;
+  margin-top: -9.5rem;
+  padding-top: 0;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: repeat(2, 1fr);
+  gap: 0.5rem;
+  aspect-ratio: 2.1;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.gallery img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  background: var(--raised);
+}
+.gallery img:first-child {
+  grid-row: span 2;
+}
+/* Fewer photos fill the space the missing ones leave. */
+.gallery.count-0 img,
+.gallery.count-1 img {
+  grid-column: 1 / -1;
+}
+.gallery.count-2 img:last-child {
+  grid-area: 1 / 2 / 3 / 4;
+}
+.gallery.count-3 img:not(:first-child),
+.gallery.count-4 img:last-child {
+  grid-column: 2 / 4;
+}
+.gallery-skeleton {
+  aspect-ratio: 2.1;
+  margin-top: 5rem;
+}
+
+.spot-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  align-items: start;
+  gap: 4rem;
+  margin-top: 2.5rem;
+}
+.spot-about {
+  display: grid;
+  gap: 2.5rem;
+}
+.page section > h2,
+.reviews h2 {
+  margin-bottom: 0.85rem;
+  font-size: 1.25rem;
+}
+.amenities {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.8rem 1.5rem;
+}
+.amenities li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.amenities svg {
+  color: var(--teal);
+}
+
+.booking {
+  position: sticky;
+  top: 6rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.booking-price,
+.booking-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.booking-price strong {
+  font-size: 1.4rem;
+}
+.booking-note {
+  text-align: center;
+}
+
+.reviews,
+.where {
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.reviews-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.reviews-head h2 {
+  margin: 0;
+}
+.reviews-head .button {
+  margin-left: auto;
+}
+.review-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem 3rem;
+}
+.review-list li {
+  overflow-wrap: anywhere;
+}
+.review-list .button {
+  margin-top: 0.75rem;
+}
+.review-who {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  line-height: 1.3;
+}
+.review-who img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  background: var(--raised);
+  border-radius: 50%;
+}
+.review-who .rating {
+  margin-left: auto;
+}
+.map {
+  display: block;
+  width: 100%;
+  height: 24rem;
+  margin-top: 1rem;
+  border: 0;
+  border-radius: var(--radius);
+}
+:root[data-theme="dark"] .map {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+@media (max-width: 60rem) {
+  .spot-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .booking {
+    position: static;
+    order: -1;
+  }
+}
+@media (max-width: 48rem) {
+  .gallery {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    aspect-ratio: auto;
+  }
+  .gallery img {
+    aspect-ratio: 4 / 3;
+  }
+  .gallery img:first-child {
+    grid-area: auto / 1 / auto / -1;
+  }
+  .gallery.count-2 img:last-child,
+  .gallery.count-3 img:not(:first-child),
+  .gallery.count-4 img:last-child {
+    grid-area: auto;
+  }
+  .gallery.count-2 img:last-child,
+  .gallery.count-4 img:last-child {
+    grid-column: 1 / -1;
+  }
+  .map {
+    height: 18rem;
+  }
+}

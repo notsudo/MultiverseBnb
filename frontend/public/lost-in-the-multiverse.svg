@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Photo lost in the multiverse">
+  <rect width="800" height="600" fill="#0b2a30"/>
+  <g fill="#cfe3e4">
+    <circle cx="96" cy="88" r="3"/><circle cx="210" cy="170" r="2"/><circle cx="640" cy="96" r="3"/><circle cx="712" cy="214" r="2"/>
+    <circle cx="118" cy="330" r="2"/><circle cx="690" cy="372" r="3"/><circle cx="540" cy="60" r="2"/><circle cx="330" cy="72" r="2"/>
+  </g>
+  <path d="M0 470c130-46 250-30 390-8s270 18 410-26v164H0z" fill="#0f3a42"/>
+  <path d="M400 130 575 270v212H225V270z" fill="#134a54" stroke="#f86756" stroke-width="12" stroke-linejoin="round"/>
+  <circle cx="400" cy="352" r="84" fill="#0b2a30" stroke="#f86756" stroke-width="12"/>
+  <ellipse cx="400" cy="352" rx="122" ry="34" fill="none" stroke="#7fd1c7" stroke-width="8" transform="rotate(-24 400 352)"/>
+</svg>

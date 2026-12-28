@@ -11,22 +11,72 @@ const {
   sequelize,
 } = require("../../db/models");
 const { check } = require("express-validator");
-const { handleValidationErrors } = require("../../utils/validation");
-const { multipleMulterUpload,  multiplePublicFileUpload,} = require('../../awsS3')
+const {
+  handleValidationErrors,
+  validateReview,
+  validateImageUrl,
+  validateImageUrls,
+} = require("../../utils/validation");
+const {
+  CONFLICT,
+  parseBookingDates,
+  writeIfFree,
+} = require("../../utils/booking");
+
 const validateSpot = [
-  check("address").notEmpty().withMessage("Street address is required"),
-  check("city").notEmpty().withMessage("City is required"),
-  check("state").notEmpty().withMessage("State is required"),
-  check("country").notEmpty().withMessage("Country is required"),
-  check("lat").isFloat().withMessage("Latitude is not valid"),
-  check("lng").isFloat().withMessage("Longitude is not valid"),
+  ...[
+    ["address", "Street address"],
+    ["city", "City"],
+    ["state", "State"],
+    ["country", "Country"],
+  ].map(([field, label]) =>
+    check(field)
+      .notEmpty()
+      .withMessage(`${label} is required`)
+      .bail()
+      .isLength({ max: 255 })
+      .withMessage(`${label} must be 255 characters or less`)
+  ),
+  check("lat")
+    .isFloat({ min: -90, max: 90 })
+    .withMessage("Latitude is not valid"),
+  check("lng")
+    .isFloat({ min: -180, max: 180 })
+    .withMessage("Longitude is not valid"),
   check("name")
+    .trim()
+    .notEmpty()
+    .withMessage("Name is required")
+    .bail()
     .isLength({ max: 50 })
-    .withMessage("Name must be less than 50 characters"),
-  check("description").notEmpty().withMessage("Description is required"),
-  check("price").notEmpty().withMessage("Price per day is required"),
+    .withMessage("Name must be 50 characters or less"),
+  check("description")
+    .notEmpty()
+    .withMessage("Description is required")
+    .bail()
+    .isLength({ max: 255 })
+    .withMessage("Description must be 255 characters or less"),
+  // upper bound is what DECIMAL(10,2) can hold
+  check("price")
+    .isFloat({ gt: 0, lt: 100000000 })
+    .withMessage("Price per day must be a number greater than 0"),
   handleValidationErrors,
 ];
+
+// spotId -> average stars, computed in SQL; spots without reviews are absent
+const avgRatings = async (spotIds) => {
+  const rows = await Review.findAll({
+    where: { spotId: spotIds },
+    attributes: [
+      "spotId",
+      [sequelize.fn("AVG", sequelize.col("stars")), "avgRating"],
+    ],
+    group: ["spotId"],
+    raw: true,
+  });
+  // Postgres returns AVG as a string
+  return new Map(rows.map((row) => [row.spotId, Number(row.avgRating)]));
+};
 
 const router = express.Router();
 
@@ -34,80 +84,43 @@ const router = express.Router();
 // Create a Booking from a Spot based on the Spot's id
 router.post("/:spotId/bookings", requireAuth, async (req, res) => {
   const { user } = req;
-  const { startDate, endDate } = req.body;
   const spot = await Spot.findByPk(req.params.spotId);
-  const startDay = new Date(startDate);
-  const lastDay = new Date(endDate);
-  const comment = {
-    message: "Sorry, this spot is already booked for the specified dates",
-    errors: {},
-  };
 
-  if (!spot || spot.ownerId === user.id) {
+  if (!spot) {
     return res.status(404).json({ message: "Spot couldn't be found" });
   }
-
-  if (startDay >= lastDay) {
-    return res.status(400).json({
-      message: "Bad Request",
-      errors: {
-        endDate: "endDate cannot come before startDate",
-      },
-    });
+  if (spot.ownerId === user.id) {
+    return res.status(403).json({ message: "You can't book your own spot" });
   }
 
-  const allBookings = await Booking.findAll({
-    where: {
-      spotId: spot.id,
-    },
-  });
-
-  allBookings.forEach((e) => {
-    if (e.startDate <= startDay && e.endDate >= startDay) {
-      comment.errors.startDate =
-        "Start date conflicts with an existing booking";
-    }
-    if (e.endDate >= lastDay && e.startDate <= lastDay) {
-      comment.errors.endDate = "End date conflicts with an existing booking";
-    }
-  });
-
-  if (Object.keys(comment.errors).length) {
-    return res
-      .status(403)
-      .json({ message: comment.message, errors: comment.errors });
-  } else {
-    const booking = await Booking.create({
-      spotId: spot.id,
-      userId: user.id,
-      startDate: startDay,
-      endDate: lastDay,
-    });
-
-    const scheduleDates = {
-      id: booking.id,
-      spotId: spot.id,
-      userId: user.id,
-      startDate: startDate,
-      endDate: endDate,
-      createdAt: booking.createdAt,
-      updatedAt: booking.updatedAt,
-    };
-
-    return res.status(200).json(scheduleDates);
+  const { start, end, errors } = parseBookingDates(req.body);
+  if (errors) {
+    return res.status(400).json({ message: "Bad Request", errors });
   }
+
+  const booking = await writeIfFree(
+    { spotId: spot.id, start, end },
+    (transaction) =>
+      Booking.create(
+        { spotId: spot.id, userId: user.id, startDate: start, endDate: end },
+        { transaction }
+      )
+  );
+  if (!booking) return res.status(403).json(CONFLICT);
+
+  return res.status(200).json({
+    id: booking.id,
+    spotId: spot.id,
+    userId: user.id,
+    startDate: req.body.startDate,
+    endDate: req.body.endDate,
+    createdAt: booking.createdAt,
+    updatedAt: booking.updatedAt,
+  });
 });
 
-const reviewCreate = [
-  check("review").exists({ checkFalsy: true }),
-  check("stars")
-    .isInt({ min: 1, max: 5 })
-    .withMessage("Stars must be an integer from 1 to 5"),
-  handleValidationErrors,
-];
-
 //Create a Review from a Spot based on the Spot's id
-router.post("/:spotId/reviews", reviewCreate, requireAuth, async (req, res) => {
+router.post("/:spotId/reviews", requireAuth, validateReview, async (req, res) => {
   try {
     const { review, stars } = req.body;
     const { user } = req;
@@ -184,61 +197,19 @@ router.get("/:spotId/bookings", requireAuth, async (req, res, next) => {
 
 // Get all spots owned by the current user
 router.get("/current", requireAuth, async (req, res) => {
-  const userId = req.user.id;
-
   const spots = await Spot.findAll({
-    where: {
-      ownerId: userId,
-    },
-    include: [
-      {
-        model: SpotImage,
-        as: "SpotImages",
-        where: { preview: true },
-        required: false,
-      },
-      {
-        model: Review,
-        as: "Reviews",
-        attributes: [
-          [sequelize.fn("AVG", sequelize.col("Reviews.stars")), "avgRating"],
-        ],
-        required: false,
-      },
-    ],
-    group: ["Spot.id", "SpotImages.id", "Reviews.id"],
+    where: { ownerId: req.user.id },
+    include: [{ model: SpotImage, where: { preview: true }, required: false }],
+    order: [["id", "ASC"]],
   });
+  const ratings = await avgRatings(spots.map((spot) => spot.id));
 
   const formattedSpots = spots.map((spot) => {
-    let avgRating = 0;
-
-    if (spot.Reviews && spot.Reviews.length > 0) {
-      avgRating = parseFloat(spot.Reviews[0].getDataValue("avgRating")).toFixed(
-        1
-      );
-    }
-
-    const previewImage =
-      spot.SpotImages && spot.SpotImages.length > 0
-        ? spot.SpotImages[0].url
-        : null;
-
+    const { SpotImages, ...fields } = spot.toJSON();
     return {
-      id: spot.id,
-      ownerId: spot.ownerId,
-      address: spot.address,
-      city: spot.city,
-      state: spot.state,
-      country: spot.country,
-      lat: spot.lat,
-      lng: spot.lng,
-      name: spot.name,
-      description: spot.description,
-      price: spot.price,
-      createdAt: spot.createdAt,
-      updatedAt: spot.updatedAt,
-      avgRating: avgRating,
-      previewImage: previewImage,
+      ...fields,
+      avgRating: ratings.get(spot.id) || 0,
+      previewImage: SpotImages[0]?.url ?? null,
     };
   });
 
@@ -278,7 +249,7 @@ router.get("/:spotId/reviews", async (req, res) => {
 });
 
 //Add an Image to a Spot based on Id
-router.post("/:spotId/images", requireAuth, async (req, res) => {
+router.post("/:spotId/images", requireAuth, validateImageUrl, async (req, res) => {
   try {
     const spotId = req.params.spotId;
     const userId = req.user.id;
@@ -325,81 +296,84 @@ router.post("/:spotId/images", requireAuth, async (req, res) => {
 });
 
 // Create a Spot
-router.post("/", validateSpot, requireAuth, async (req, res) => {
-  try {
-    const {
-      address,
-      city,
-      state,
-      country,
-      lat,
-      lng,
-      name,
-      description,
-      price,
-    } = req.body;
-    const userId = req.user.id;
-    const newSpot = await Spot.create({
-      ownerId: userId,
-      address,
-      city,
-      state,
-      country,
-      lat,
-      lng,
-      name,
-      description,
-      price,
-    });
+router.post("/", requireAuth, validateSpot, validateImageUrls, async (req, res) => {
+  const {
+    address,
+    city,
+    state,
+    country,
+    lat,
+    lng,
+    name,
+    description,
+    price,
+    imageUrls = [],
+  } = req.body;
+  // All or nothing, so a failed photo never leaves a half-made listing.
+  const newSpot = await sequelize.transaction(async (transaction) => {
+    const spot = await Spot.create(
+      {
+        ownerId: req.user.id,
+        address,
+        city,
+        state,
+        country,
+        lat,
+        lng,
+        name,
+        description,
+        price,
+      },
+      { transaction }
+    );
+    await SpotImage.bulkCreate(
+      imageUrls.map((url, i) => ({ spotId: spot.id, url, preview: i === 0 })),
+      { transaction }
+    );
+    return spot;
+  });
 
-    return res.status(201).json(newSpot);
-  } catch (error) {
-    return res.status(500).json({ message: "Internal Server Error" });
-  }
+  return res.status(201).json(newSpot);
 });
 
 //Edit a Spot
 router.put("/:spotId", requireAuth, validateSpot, async (req, res) => {
-  try {
-    const {
-      address,
-      city,
-      state,
-      country,
-      lat,
-      lng,
-      name,
-      description,
-      price,
-    } = req.body;
-    const spotId = req.params.spotId;
-    const userId = req.user.id;
+  const {
+    address,
+    city,
+    state,
+    country,
+    lat,
+    lng,
+    name,
+    description,
+    price,
+  } = req.body;
+  const spotId = req.params.spotId;
+  const userId = req.user.id;
 
-    const spot = await Spot.findByPk(spotId);
+  const spot = await Spot.findByPk(spotId);
 
-    if (!spot) {
-      return res.status(404).json({ message: "Spot couldn't be found" });
-    }
-    if (spot.ownerId !== userId) {
-      return res.status(403).json({ message: "You don't own this spot" });
-    }
-
-    spot.address = address;
-    spot.city = city;
-    spot.state = state;
-    spot.country = country;
-    spot.lat = lat;
-    spot.lng = lng;
-    spot.name = name;
-    spot.description = description;
-    spot.price = price;
-
-    await spot.save();
-
-    return res.status(200).json(spot);
-  } catch (error) {
-    return res.status(500).json({ message: "Internal Server Error" });
+  if (!spot) {
+    return res.status(404).json({ message: "Spot couldn't be found" });
   }
+  if (spot.ownerId !== userId) {
+    return res.status(403).json({ message: "You don't own this spot" });
+  }
+
+  spot.address = address;
+  spot.city = city;
+  spot.state = state;
+  spot.country = country;
+  spot.lat = lat;
+  spot.lng = lng;
+  spot.name = name;
+  spot.description = description;
+  spot.price = price;
+
+  await spot.save();
+
+  return res.status(200).json(spot);
 });
 
 //Delete a Spot
@@ -493,169 +467,77 @@ const validateGetAllSpots = [
     .withMessage("Size must be an integer between 1 and 20."),
   check("minLat")
     .optional()
-    .isDecimal()
+    .isFloat()
     .withMessage("Minimum latitude is invalid."),
   check("maxLat")
     .optional()
-    .isDecimal()
+    .isFloat()
     .withMessage("Maximum latitude is invalid."),
   check("minLng")
     .optional()
-    .isDecimal()
+    .isFloat()
     .withMessage("Minimum longitude is invalid."),
   check("maxLng")
     .optional()
-    .isDecimal()
+    .isFloat()
     .withMessage("Maximum longitude is invalid."),
   check("minPrice")
     .optional()
-    .isDecimal({ min: 0 })
+    .isFloat({ min: 0 })
     .withMessage("Minimum price must be a decimal greater than or equal to 0."),
   check("maxPrice")
     .optional()
-    .isDecimal({ min: 0 })
+    .isFloat({ min: 0 })
     .withMessage("Maximum price must be a decimal greater than or equal to 0."),
   handleValidationErrors,
 ];
 
 // Get all spots
 router.get("/", validateGetAllSpots, async (req, res) => {
-  const errors = {};
-  let { page, size, maxLat, minLat, minLng, maxLng, minPrice, maxPrice } =
-    req.query;
-
-  page = parseInt(page) || 1;
-  size = parseInt(size) || 20;
-
-  if (isNaN(page) || page < 1 || page > 10) {
-    errors.page = "Page must be between 1 and 10";
-  }
-
-  if (isNaN(size) || size < 1 || size > 20) {
-    errors.size = "Size must be between 1 and 20";
-  }
-
-  if (maxLat !== undefined && isNaN(maxLat)) {
-    errors.maxLat = "Maximum latitude is invalid";
-  }
-
-  if (minLat !== undefined && isNaN(minLat)) {
-    errors.minLat = "Minimum latitude is invalid";
-  }
-
-  if (minLng !== undefined && isNaN(minLng)) {
-    errors.minLng = "Minimum longitude is invalid";
-  }
-
-  if (maxLng !== undefined && isNaN(maxLng)) {
-    errors.maxLng = "Maximum longitude is invalid";
-  }
-
-  if (minPrice !== undefined && (isNaN(minPrice) || minPrice < 0)) {
-    errors.minPrice = "Minimum price must be greater than or equal to 0";
-  }
-
-  if (maxPrice !== undefined && (isNaN(maxPrice) || maxPrice < 0)) {
-    errors.maxPrice = "Maximum price must be greater than or equal to 0";
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return res.status(400).json({
-      message: "Bad Request",
-      errors: errors,
-    });
-  }
+  const { maxLat, minLat, minLng, maxLng, minPrice, maxPrice } = req.query;
+  const page = parseInt(req.query.page) || 1;
+  const size = parseInt(req.query.size) || 20;
 
   const where = {};
-
-  if (maxLat !== undefined) {
-    where.lat = {
-      [Op.lte]: parseFloat(maxLat),
-    };
+  for (const [column, min, max] of [
+    ["lat", minLat, maxLat],
+    ["lng", minLng, maxLng],
+    ["price", minPrice, maxPrice],
+  ]) {
+    if (min === undefined && max === undefined) continue;
+    where[column] = {};
+    if (min !== undefined) where[column][Op.gte] = parseFloat(min);
+    if (max !== undefined) where[column][Op.lte] = parseFloat(max);
   }
 
-  if (minLat !== undefined) {
-    where.lat = {
-      [Op.gte]: parseFloat(minLat),
-    };
-  }
-
-  if (minLng !== undefined) {
-    where.lng = {
-      [Op.gte]: parseFloat(minLng),
-    };
-  }
-
-  if (maxLng !== undefined) {
-    where.lng = {
-      [Op.lte]: parseFloat(maxLng),
-    };
-  }
-
-  if (minPrice !== undefined) {
-    where.price = {
-      [Op.gte]: parseFloat(minPrice),
-    };
-  }
-
-  if (maxPrice !== undefined) {
-    where.price = {
-      [Op.lte]: parseFloat(maxPrice),
-    };
-  }
-
-  const pagination = {
+  const allSpots = await Spot.findAll({
+    include: [{ model: SpotImage, where: { preview: true }, required: false }],
+    where,
+    order: [["id", "ASC"]],
     limit: size,
     offset: size * (page - 1),
-  };
+  });
+  const ratings = await avgRatings(allSpots.map((spot) => spot.id));
 
-  try {
-    const allSpots = await Spot.findAll({
-      include: [{ model: Review }, { model: SpotImage }],
-      where: where,
-      ...pagination,
-    });
+  const spots = allSpots.map((spot) => ({
+    id: spot.id,
+    ownerId: spot.ownerId,
+    address: spot.address,
+    city: spot.city,
+    state: spot.state,
+    country: spot.country,
+    lat: parseFloat(spot.lat),
+    lng: parseFloat(spot.lng),
+    name: spot.name,
+    description: spot.description,
+    price: parseFloat(spot.price),
+    createdAt: spot.createdAt,
+    updatedAt: spot.updatedAt,
+    avgRating: ratings.get(spot.id) || 0,
+    previewImage: spot.SpotImages[0]?.url ?? "No preview image found",
+  }));
 
-    const spots = allSpots.map((spot) => {
-      const reviewCount = spot.Reviews.length;
-      const totalStars = spot.Reviews.reduce(
-        (sum, review) => sum + review.stars,
-        0
-      );
-      const avgRating = reviewCount > 0 ? totalStars / reviewCount : 0;
-      const previewImage = spot.SpotImages.find(
-        (image) => image.preview === true
-      );
-
-      return {
-        id: spot.id,
-        ownerId: spot.ownerId,
-        address: spot.address,
-        city: spot.city,
-        state: spot.state,
-        country: spot.country,
-        lat: parseFloat(spot.lat),
-        lng: parseFloat(spot.lng),
-        name: spot.name,
-        description: spot.description,
-        price: parseFloat(spot.price),
-        createdAt: spot.createdAt,
-        updatedAt: spot.updatedAt,
-        avgRating: avgRating,
-        previewImage: previewImage
-          ? previewImage.url
-          : "No preview image found",
-      };
-    });
-
-    return res.status(200).json({
-      Spots: spots,
-      page: page,
-      size: size,
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.status(200).json({ Spots: spots, page, size });
 });
 
 module.exports = router;

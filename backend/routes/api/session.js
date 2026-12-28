@@ -5,21 +5,25 @@ const { setTokenCookie, restoreUser } = require("../../utils/auth");
 const { User } = require("../../db/models");
 const { check } = require("express-validator");
 const { handleValidationErrors } = require("../../utils/validation");
+const { rateLimit } = require("../../utils/rate-limit");
 
 const router = express.Router();
 
 const validateLogin = [
   check("credential")
     .exists({ checkFalsy: true })
-    .notEmpty()
+    .isString()
     .withMessage("Please provide a valid email or username."),
   check("password")
     .exists({ checkFalsy: true })
+    .isString()
     .withMessage("Please provide a password."),
   handleValidationErrors,
 ];
 
-router.post("/", validateLogin, async (req, res, next) => {
+const loginLimit = rateLimit("credential", { failuresOnly: true });
+
+router.post("/", loginLimit, validateLogin, async (req, res, next) => {
   const { credential, password } = req.body;
 
   const user = await User.unscoped().findOne({
@@ -31,7 +35,7 @@ router.post("/", validateLogin, async (req, res, next) => {
     },
   });
 
-  if (!user || !bcrypt.compareSync(password, user.hashedPassword.toString())) {
+  if (!user || !(await bcrypt.compare(password, user.hashedPassword.toString()))) {
     const err = new Error("Login failed");
     err.status = 401;
     err.title = "Login failed";
