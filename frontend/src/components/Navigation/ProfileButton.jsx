@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import { Link, useHistory } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Menu, UserRound } from "lucide-react";
 import { GUEST_USERNAME, logout } from "../../store/session";
 import { useModal } from "../../context/Modal";
@@ -9,7 +9,6 @@ import SignupFormModal from "../SignupFormModal";
 
 function ProfileButton({ user }) {
   const dispatch = useDispatch();
-  const history = useHistory();
   const { setModalContent } = useModal();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef();
@@ -40,7 +39,8 @@ function ProfileButton({ user }) {
   const onLogout = async () => {
     setOpen(false);
     await dispatch(logout());
-    history.push("/");
+    // A full reload drops this account's data and any request still in flight.
+    window.location.assign("/");
   };
 
   return (

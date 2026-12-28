@@ -251,13 +251,19 @@ module.exports = {
   // Data repair for databases seeded before this date. A fresh database is empty
   // here and gets the corrected seeds instead.
   async up(queryInterface) {
+    // Only the seeded listings: other hosts may use the same public links.
+    const seeded = await queryInterface.select(null, table("Spots"), {
+      where: { address: { [Op.in]: listings.map(({ address }) => address) } },
+    });
+    const batCave = seeded.filter(({ address }) => address === "112 Unknown st");
     await queryInterface.bulkDelete(table("SpotImages"), {
       url: { [Op.in]: deadImages },
+      spotId: { [Op.in]: seeded.map(({ id }) => id) },
     });
     await queryInterface.bulkUpdate(
       table("SpotImages"),
       { preview: true },
-      { url: newBatCavePreview }
+      { url: newBatCavePreview, spotId: { [Op.in]: batCave.map(({ id }) => id) } }
     );
     for (const { address, from, to } of listings) {
       // Match each old value so anything an owner has edited is left alone.

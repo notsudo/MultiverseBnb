@@ -11,7 +11,7 @@ const send = (url, method, body) =>
 
 export const loadSpotReviews = (spotId) => async (dispatch) => {
   const { Reviews } = await send(`/api/spots/${spotId}/reviews`, "GET");
-  dispatch({ type: LOAD_SPOT, reviews: Reviews });
+  dispatch({ type: LOAD_SPOT, spotId: Number(spotId), reviews: Reviews });
 };
 
 export const loadUserReviews = () => async (dispatch) => {
@@ -39,11 +39,17 @@ const without = (reviews, id) => {
   return rest;
 };
 
-// `spot` holds the open listing's reviews, `user` the signed-in person's.
+// `spot` holds reviews of every listing opened so far, `user` the signed-in person's.
 const reviewReducer = (state = { spot: {}, user: {} }, action) => {
   switch (action.type) {
     case LOAD_SPOT:
-      return { ...state, spot: byId(action.reviews) };
+      return {
+        ...state,
+        spot: {
+          ...byId(Object.values(state.spot).filter((r) => r.spotId !== action.spotId)),
+          ...byId(action.reviews),
+        },
+      };
     case LOAD_USER:
       return { ...state, user: byId(action.reviews) };
     case SAVE: {

@@ -37,8 +37,19 @@ const validateImageUrl = [
   handleValidationErrors,
 ];
 
+// Optional photos sent along with a new listing
+const validateImageUrls = [
+  check("imageUrls").optional().isArray({ max: 5 }).withMessage("Add up to 5 photos"),
+  check("imageUrls.*", "Photo links must start with http:// or https://")
+    .isString()
+    .isLength({ max: 255 })
+    .matches(/^https?:\/\/\S+$/i),
+  handleValidationErrors,
+];
+
 module.exports = {
   handleValidationErrors,
   validateReview,
   validateImageUrl,
+  validateImageUrls,
 };

@@ -93,7 +93,7 @@ const SpotForm = ({ spot }) => {
 
 export const EditSpot = () => {
   const { spotId } = useParams();
-  const spot = useSelector((state) => state.spots.singleSpot);
+  const spot = useSelector((state) => state.spots.details[spotId]);
   const userId = useSelector((state) => state.session.user.id);
   const { loading, error } = useLoad(loadSpot, spotId);
 

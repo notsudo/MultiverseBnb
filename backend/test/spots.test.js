@@ -200,3 +200,25 @@ test("a second listing at the same address is a 400 on the address field", async
   assert.equal(res.status, 400);
   assert.ok(res.body.errors.address);
 });
+
+test("a listing and its photos are saved together or not at all", async () => {
+  const host = await login("Ironman");
+  const urls = ["https://example.com/a.png", "https://example.com/b.png"];
+  const good = await host("POST", "/api/spots", spotBody({ imageUrls: urls }));
+  assert.equal(good.status, 201);
+  const { body } = await host("GET", `/api/spots/${good.body.id}`);
+  assert.deepEqual(body.SpotImages.map((i) => [i.url, i.preview]), [[urls[0], true], [urls[1], false]]);
+
+  const before = await Spot.count();
+  const bad = await host("POST", "/api/spots", spotBody({ imageUrls: [urls[0], "nope"] }));
+  assert.equal(bad.status, 400);
+
+  const address = spotBody().address;
+  const original = SpotImage.bulkCreate;
+  SpotImage.bulkCreate = async () => { throw new Error("photo failed"); };
+  const failed = await host("POST", "/api/spots", spotBody({ address, imageUrls: urls })).finally(() => {
+    SpotImage.bulkCreate = original;
+  });
+  assert.equal(failed.status, 500);
+  assert.equal(await Spot.count(), before);
+});

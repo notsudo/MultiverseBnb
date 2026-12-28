@@ -41,7 +41,7 @@ const loadPage = (spotId) => (dispatch) =>
 
 const SpotPage = () => {
   const { spotId } = useParams();
-  const spot = useSelector((state) => state.spots.singleSpot);
+  const spot = useSelector((state) => state.spots.details[spotId]);
   const { error, status, reload } = useLoad(loadPage, spotId);
   const ready = spot?.id === Number(spotId);
 

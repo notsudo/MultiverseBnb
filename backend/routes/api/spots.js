@@ -15,6 +15,7 @@ const {
   handleValidationErrors,
   validateReview,
   validateImageUrl,
+  validateImageUrls,
 } = require("../../utils/validation");
 const {
   CONFLICT,
@@ -295,7 +296,7 @@ router.post("/:spotId/images", requireAuth, validateImageUrl, async (req, res) =
 });
 
 // Create a Spot
-router.post("/", requireAuth, validateSpot, async (req, res) => {
+router.post("/", requireAuth, validateSpot, validateImageUrls, async (req, res) => {
   const {
     address,
     city,
@@ -306,19 +307,30 @@ router.post("/", requireAuth, validateSpot, async (req, res) => {
     name,
     description,
     price,
+    imageUrls = [],
   } = req.body;
-  const userId = req.user.id;
-  const newSpot = await Spot.create({
-    ownerId: userId,
-    address,
-    city,
-    state,
-    country,
-    lat,
-    lng,
-    name,
-    description,
-    price,
+  // All or nothing, so a failed photo never leaves a half-made listing.
+  const newSpot = await sequelize.transaction(async (transaction) => {
+    const spot = await Spot.create(
+      {
+        ownerId: req.user.id,
+        address,
+        city,
+        state,
+        country,
+        lat,
+        lng,
+        name,
+        description,
+        price,
+      },
+      { transaction }
+    );
+    await SpotImage.bulkCreate(
+      imageUrls.map((url, i) => ({ spotId: spot.id, url, preview: i === 0 })),
+      { transaction }
+    );
+    return spot;
   });
 
   return res.status(201).json(newSpot);
